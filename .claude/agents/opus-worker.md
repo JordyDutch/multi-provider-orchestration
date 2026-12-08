@@ -1,6 +1,6 @@
 ---
 name: opus-worker
-description: Pinned Opus 5.5 implementation worker at high effort for scoped behavioral code, tests, frontend/UX, and multi-file changes with clear acceptance criteria. Use from Fable- or Sonnet-led sessions, or when a scope needs fresh isolated context.
+description: Pinned Opus 5.5 implementation worker at high effort for scoped behavioral code, tests, frontend/UX, and multi-file changes with clear acceptance criteria. Use when a scope needs fresh isolated context, or from Fable- or Sonnet-led sessions.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: claude-opus-5-5
 effort: high

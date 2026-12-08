@@ -6,13 +6,13 @@ integration.
 ## Quality-first efficiency
 
 1. Protect decisive planning, implementation, diagnosis, and final judgement.
-2. Delegate bounded execution and support with explicit success criteria to
-   the suitable specialist. The entry owner retains planning, integration, and
-   judgement.
+2. Delegate bounded execution with explicit success criteria to the model
+   best suited to it when that saves owner tokens or time; delegation is
+   offered, not forced per step. The entry owner retains planning,
+   integration, and judgement.
 3. Prefer tests, a concrete diff, and primary sources over extra model sampling.
-4. Before substantial execution, choose the worker and its scope, or identify
-   why owner execution is better. Give the worker a compact map before a full
-   repository survey; do not solve its scope first.
+4. When delegating, give the worker a compact map before a full repository
+   survey; do not solve its scope first or repeat its lookups.
 5. Send a fresh compact task brief instead of conversation history where the
    API supports it. Return findings or patches with files, checks, blockers,
    and decisions, not transcripts.
@@ -64,8 +64,8 @@ integration.
 ### Critical or hard work
 
 1. Select the owner and specialists using `routing.md`.
-2. Assign bounded execution and support scopes. Workers return decisions to
-   the owner.
+2. Assign bounded execution and support scopes when that pays off. Workers
+   return decisions to the owner.
 3. Verify the affected behavior and risk boundary, including broader checks
    where the impact warrants them.
 4. Use `reviews.md` to select the opposite-provider review for that risk.

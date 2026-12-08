@@ -50,15 +50,15 @@ grep -qF 'Pin exact Claude IDs: `claude-opus-5-5`' "$repo_dir/.agents/AGENTS.md"
 grep -qF '`claude-fable-5-2`' "$repo_dir/.agents/AGENTS.md"
 grep -qF '`claude-haiku-5-5`' "$repo_dir/.agents/AGENTS.md"
 grep -qF 'rules/claude-native.md' "$repo_dir/.agents/AGENTS.md"
-grep -qF "no-playbook route in Codex-led work" \
+grep -qF 'Claude first: Opus 5.5 (`claude-opus-5-5`, high) owns Claude-led sessions' \
+  "$repo_dir/.agents/AGENTS.md"
+grep -qF '(`claude-opus-5-5`, high) owns Claude-led sessions' \
+  "$repo_dir/.agents/AGENTS.md"
+grep -qF 'To save Claude tokens, delegate by strength' \
   "$repo_dir/.agents/AGENTS.md"
 grep -qF 'Luna (`gpt-6-luna`) at `low`' \
   "$repo_dir/.agents/AGENTS.md"
-grep -qF 'Sol (`gpt-6.2-sol`) at' \
-  "$repo_dir/.agents/AGENTS.md"
-grep -qF '`medium` when bounded judgement is needed' \
-  "$repo_dir/.agents/AGENTS.md"
-grep -qF 'those specialists or pinned Haiku and Sonnet agents' \
+grep -qF 'Sol (`gpt-6.2-sol`) at `medium` for bounded judgement' \
   "$repo_dir/.agents/AGENTS.md"
 grep -qF 'rules/routing.md' \
   "$repo_dir/.agents/AGENTS.md"
@@ -107,15 +107,15 @@ grep -qF '| Codex owner | GPT-6.2 Astra (`gpt-6.2-astra`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF '| Codex implementation specialist | GPT-6.2 Sol (`gpt-6.2-sol`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
-grep -qF '| Claude owner/specialist | Fable 5.2 (`claude-fable-5-2`) | `high` |' \
+grep -qF '| Claude owner | Opus 5.5 (`claude-opus-5-5`) | `high` |' \
+  "$repo_dir/.agents/rules/routing.md"
+grep -qF '| Claude hard-problem specialist | Fable 5.2 (`claude-fable-5-2`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
 for fable_link_source in routing delegation reviews claude-native; do
   grep -qF '[fable.md](fable.md)' "$repo_dir/.agents/rules/$fable_link_source.md"
 done
 grep -qF 'Fable 5.2 (`claude-fable-5-2`)' "$repo_dir/.agents/rules/fable.md"
 grep -qF '(.agents/rules/fable.md)' "$repo_dir/README.md"
-grep -qF '| Claude coding/review | Opus 5.5 (`claude-opus-5-5`) | `high` |' \
-  "$repo_dir/.agents/rules/routing.md"
 grep -qF '| Codex efficient | GPT-6 Luna (`gpt-6-luna`) | `low` |' \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF '| Codex writing/visual/app specialist | GPT-6.1 Terra (`gpt-6.1-terra`) | `low` |' \
@@ -200,7 +200,7 @@ done
 grep -qF 'medium-pinned `sonnet-worker`' "$repo_dir/.agents/rules/routing.md"
 grep -qF "Either entry owner may choose by fit and savings" \
   "$repo_dir/.agents/rules/routing.md"
-grep -qF "Claude is not limited to reviewing Codex. A hand-off never transfers ownership." \
+grep -qF "may assign any listed worker by strength; delegation is offered" \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF "current entry owner integrates" \
   "$repo_dir/.agents/rules/routing.md"
@@ -208,6 +208,8 @@ grep -qF "Review provider follows the implementation author" \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF 'use Sol medium for bounded analysis or Sol high for implementation' \
   "$repo_dir/.agents/rules/routing.md"
+grep -qF "They save Claude tokens on suitable scopes." "$repo_dir/.agents/rules/delegation.md"
+grep -qF 'claude-mythos-5-2' "$repo_dir/.agents/rules/fable.md"
 grep -qF 'codex exec --model gpt-6.2-sol' \
   "$repo_dir/.agents/rules/delegation.md"
 grep -qF 'codex exec --model gpt-6-luna' \
@@ -221,6 +223,8 @@ grep -qF "One owner scopes the behavior and verification" \
 grep -qF "Never let two workers edit the same file concurrently" \
   "$repo_dir/.agents/rules/execution.md"
 grep -qF "risk-based routes" "$repo_dir/.agents/rules/reviews.md"
+grep -qF '| Normal bounded Claude-authored behavior | Sol at high (`SOL_REVIEW_EFFORT=high`) |' \
+  "$repo_dir/.agents/rules/reviews.md"
 grep -qF '| Complex or cross-cutting Claude-authored work | Sol at xhigh |' \
   "$repo_dir/.agents/rules/reviews.md"
 grep -qF 'follow the implementation author, not the orchestrator' \
@@ -228,7 +232,7 @@ grep -qF 'follow the implementation author, not the orchestrator' \
 grep -qF ".agents/AGENTS.md" "$repo_dir/.agents/rules/setup.md"
 grep -qF '(.agents/rules/routing.md)' "$repo_dir/README.md"
 grep -qF '(.agents/rules/reviews.md)' "$repo_dir/README.md"
-grep -qF "Astra owns Codex orchestration and assigns work to Sol, Luna, Terra, Haiku, Sonnet, Opus, and Fable." \
+grep -qF "delegates by strength to save Claude tokens, and OpenAI models" \
   "$repo_dir/README.md"
 grep -qF ".agents/ORCHESTRATION.md" "$repo_dir/ORCHESTRATION.md"
 
@@ -257,8 +261,31 @@ test "$#" -eq 2 && test "$1" = -lic || exit 64
 PATH="$HOME/.local/bin:/usr/bin:/bin" exec /bin/sh -c "$2"
 EOF
 chmod +x "$test_shell"
+mkdir -p "$test_home/.local/bin"
+printf '%s\n' 'Previous sol-review.' >"$test_home/.local/bin/sol-review"
+printf '%s\n' 'Legacy opus-task backup.' \
+  >"$test_home/.local/bin/opus-task.backup.20200101000000.1"
+printf '%s\n' 'Unrelated backup.' >"$test_home/.local/bin/other.backup.1"
+printf '%s\n' 'User notes.' >"$test_home/.local/bin/sol-review.backup.notes"
+helper_archive="$test_home/.local/share/multi-provider-orchestration/helper-backups"
+mkdir -p "$helper_archive"
+printf '%s\n' 'Archived opus-task backup.' \
+  >"$helper_archive/opus-task.backup.20200101000000.1"
 HOME="$test_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
 HOME="$test_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
+
+# Helper backups stay off PATH.
+set -- "$test_home/.local/share/multi-provider-orchestration/helper-backups/sol-review.backup."*
+test "$#" -eq 1
+grep -qxF 'Previous sol-review.' "$1"
+grep -qxF 'Archived opus-task backup.' \
+  "$helper_archive/opus-task.backup.20200101000000.1"
+set -- "$helper_archive/opus-task.backup.20200101000000.1".*
+test "$#" -eq 1
+grep -qxF 'Legacy opus-task backup.' "$1"
+test "$(find "$test_home/.local/bin" -name '*.backup.*' -print | sort)" = \
+  "$(printf '%s\n%s' "$test_home/.local/bin/other.backup.1" \
+    "$test_home/.local/bin/sol-review.backup.notes")"
 
 # One backup per differing target, even after the repeated installation.
 set -- "$test_home/.codex/AGENTS.md.backup."*
@@ -1071,6 +1098,15 @@ PATH="$fake_bin:/usr/bin:/bin" \
 grep -qxF "gpt-6.2-sol" "$test_home/installed-sol.args"
 grep -qxF 'model_reasoning_effort="xhigh"' "$test_home/installed-sol.args"
 grep -qF "reviewer of Claude-authored code" "$test_home/installed-sol.stdin"
+# Normal bounded Claude-authored reviews run Sol at high.
+PATH="$fake_bin:/usr/bin:/bin" SOL_REVIEW_EFFORT=high \
+  CAPTURE_ARGS="$test_home/installed-sol-high.args" \
+  CAPTURE_STDIN="$test_home/installed-sol-high.stdin" \
+  "$test_home/.local/bin/sol-review" "Review only." >/dev/null
+grep -qxF 'model_reasoning_effort="high"' "$test_home/installed-sol-high.args"
+grep -qF 'SOL_REVIEW_EFFORT=high sol-review' "$repo_dir/.agents/rules/reviews.md"
+grep -qF 'Terra saves owner tokens' "$repo_dir/.agents/rules/terra.md"
+grep -qF 'offered, not forced per step' "$repo_dir/.agents/rules/execution.md"
 
 for invalid_model in gpt-6.1-sol gpt-6-sol gpt-5.6-sol gpt-6.2-astra gpt-6-luna gpt-5.6-terra gpt-6.1-terra sol unavailable; do
   if PATH="$fake_bin:/usr/bin:/bin" SOL_REVIEW_MODEL="$invalid_model" \

@@ -73,6 +73,7 @@ if [ "$settings_pinned" = no ] && {
   exit 73
 fi
 local_bin_dir="$HOME/.local/bin"
+helper_backup_dir="$HOME/.local/share/multi-provider-orchestration/helper-backups"
 installed_rules_dir="$codex_dir/rules"
 claude_rules="$claude_dir/CLAUDE.md"
 shared_import='@~/.codex/AGENTS.md'
@@ -80,9 +81,12 @@ shared_import='@~/.codex/AGENTS.md'
 backup_if_different() {
   source_file="$1"
   target_file="$2"
+  # Helper backups go to $3 so they stay off PATH.
+  backup_dir="${3:-$(dirname "$target_file")}"
 
   if [ -f "$target_file" ] && ! cmp -s "$source_file" "$target_file"; then
-    backup_file="$target_file.backup.$(date +%Y%m%d%H%M%S).$$"
+    mkdir -p "$backup_dir"
+    backup_file="$backup_dir/$(basename "$target_file").backup.$(date +%Y%m%d%H%M%S).$$"
     cp -p "$target_file" "$backup_file"
     printf 'Backed up %s to %s\n' "$target_file" "$backup_file"
   fi
@@ -105,6 +109,27 @@ mkdir -p \
   "$claude_dir" \
   "$claude_agents_dir" \
   "$local_bin_dir"
+
+# Move earlier helper backups off PATH; only this installer's helpers match.
+for helper in claude-review fable-review opus-task fable-task sonnet-task \
+  haiku-task sol-review astra-review refresh-global-setup; do
+  for legacy_backup in "$local_bin_dir/$helper".backup.*; do
+    [ -f "$legacy_backup" ] || continue
+    # Only names this installer generated: .backup.<14 digits>.<pid>.
+    printf '%s\n' "$legacy_backup" |
+      grep -Eq '\.backup\.[0-9]{14}\.[0-9]+$' || continue
+    mkdir -p "$helper_backup_dir"
+    moved_backup="$helper_backup_dir/$(basename "$legacy_backup")"
+    # Never overwrite an archived backup.
+    archive_suffix=1
+    while [ -e "$moved_backup" ]; do
+      moved_backup="$helper_backup_dir/$(basename "$legacy_backup").$archive_suffix"
+      archive_suffix=$((archive_suffix + 1))
+    done
+    mv "$legacy_backup" "$moved_backup"
+    printf 'Moved %s to %s\n' "$legacy_backup" "$moved_backup"
+  done
+done
 
 backup_if_different "$agents_dir/AGENTS.md" "$codex_dir/AGENTS.md"
 backup_if_different \
@@ -132,24 +157,33 @@ for source_agent in "$repo_dir/.claude/agents/"*.md; do
     "$claude_agents_dir/$claude_agent"
 done
 backup_if_different \
-  "$repo_dir/scripts/claude-review.sh" "$local_bin_dir/claude-review"
+  "$repo_dir/scripts/claude-review.sh" "$local_bin_dir/claude-review" \
+  "$helper_backup_dir"
 backup_if_different \
-  "$repo_dir/scripts/claude-review.sh" "$local_bin_dir/fable-review"
+  "$repo_dir/scripts/claude-review.sh" "$local_bin_dir/fable-review" \
+  "$helper_backup_dir"
 backup_if_different \
-  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/opus-task"
+  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/opus-task" \
+  "$helper_backup_dir"
 backup_if_different \
-  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/fable-task"
+  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/fable-task" \
+  "$helper_backup_dir"
 backup_if_different \
-  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/sonnet-task"
+  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/sonnet-task" \
+  "$helper_backup_dir"
 backup_if_different \
-  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/haiku-task"
+  "$repo_dir/scripts/claude-task.sh" "$local_bin_dir/haiku-task" \
+  "$helper_backup_dir"
 backup_if_different \
-  "$repo_dir/scripts/sol-review.sh" "$local_bin_dir/sol-review"
+  "$repo_dir/scripts/sol-review.sh" "$local_bin_dir/sol-review" \
+  "$helper_backup_dir"
 backup_if_different \
-  "$repo_dir/scripts/sol-review.sh" "$local_bin_dir/astra-review"
+  "$repo_dir/scripts/sol-review.sh" "$local_bin_dir/astra-review" \
+  "$helper_backup_dir"
 backup_if_different \
   "$repo_dir/scripts/refresh-global-setup.sh" \
-  "$local_bin_dir/refresh-global-setup"
+  "$local_bin_dir/refresh-global-setup" \
+  "$helper_backup_dir"
 
 install -m 644 "$agents_dir/AGENTS.md" "$codex_dir/AGENTS.md"
 install -m 644 \

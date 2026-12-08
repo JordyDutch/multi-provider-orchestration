@@ -1,13 +1,14 @@
-# Fable 5.2 owner and specialist
+# Fable 5.2 specialist
 
 Use Fable 5.2 (`claude-fable-5-2`) where its strengths decide the result:
 planning and orchestrating other models, long unattended scopes, loosely
 defined problems across repositories, hard diagnosis, conflicting evidence, and
-cross-cutting review. Keep everyday bounded coding with Opus 5.5 or Sol and
-mechanical work with the efficient tiers under [routing.md](routing.md).
+cross-cutting review. Keep everyday coding with Opus 5.5 and mechanical work
+with the efficient tiers under [routing.md](routing.md).
 
-Fable owns direct Claude-led sessions; under Astra it is a specialist or
-reviewer. Launch it with [delegation.md](delegation.md) and pin it with
+Use it on request or for those scopes as a specialist, reviewer, or owner of
+a fresh Fable session; Opus 5.5 owns Claude-led sessions by default. Launch
+it with [delegation.md](delegation.md) and pin it with
 [claude-native.md](claude-native.md). A hand-off never transfers ownership.
 
 ## Effort
@@ -69,7 +70,19 @@ Fable 5.2 applies instructions as written, including stale ones.
   [claude-native.md](claude-native.md).
 - Do not move a running conversation back to Fable 5.1 or to Opus; the earlier
   reasoning is not carried over. Start a fresh session with a compact brief.
-- Fable needs 30-day data retention and can bill to usage credits.
+- Fable needs 30-day data retention and can bill to usage credits. If the
+  signed-in account cannot run it, report that; never substitute silently.
+  Helpers honor `CLAUDE_CONFIG_DIR`, so another signed-in Claude profile can
+  serve Fable.
+
+## Mythos 5.2
+
+Claude Mythos 5.2 (`claude-mythos-5-2`) is Fable 5.2 for organizations
+verified by Anthropic, with the same specifications and pricing. Use it only on
+request with an account that has access; every Fable rule here applies. On the
+API a Fable or Mythos 5.2 executor accepts either one as advisor; Claude Code
+documents Fable 5.2 as the advisor for Fable 5.2. See the
+[Mythos 5.2 overview](https://platform.claude.com/docs/en/models/mythos-5-2/overview).
 
 ## Official guidance
 

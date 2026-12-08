@@ -1,29 +1,35 @@
 # Assigning specialists
 
-Astra owns Codex-led work; Fable owns direct Claude-led entry sessions. The entry
+Opus 5.5 owns Claude-led sessions; Astra owns Codex-led sessions. The entry
 owner scopes tasks, selects workers, resolves decisions, integrates results, and
 verifies completion. Delegation never transfers ownership.
 
 ## Select and launch
 
-Use the roles and quality gates in [routing.md](routing.md). For suitable work,
-launch that specialist before implementing its scope yourself.
-Keep tiny work with the owner or shell and unresolved decisions with that owner.
+Use the roles and quality gates in [routing.md](routing.md). Workers are
+available, not mandatory: delegate when separate context, parallelism, or a
+cheaper tier clearly pays off, and do not repeat a worker's lookups.
+Keep tiny work with the owner and unresolved decisions with that owner.
 Do not launch every available model.
+
+Either entry owner may assign any route below by strength:
 
 | Assigned work | Worker | Execution route |
 | --- | --- | --- |
-| Implementation, tests, bounded analysis | Sol high for implementation, medium for bounded analysis, xhigh for difficult diagnosis | Native Codex worker; `codex exec` from Claude |
-| Mechanical extraction, inventory, transformations | Luna low/medium; Haiku 5.5 low for read-only search; Sonnet 5.5 low/medium for edits | Native Codex worker; `codex exec` from Claude; `haiku-scout`, `sonnet-worker`, `haiku-task`, `sonnet-task` |
-| Writing, visual QA, bounded app tasks | Terra low/medium | Native Codex worker; CLI from Claude for writing/static images only; [terra.md](terra.md) |
-| Frontend/UX or substantive implementation by fit | Opus high | `opus-worker` or `opus-task` |
+| Read-only search, inventory, extraction | Haiku 5.5 low | `haiku-scout` or `haiku-task` |
+| Mechanical edits and batches | Sonnet 5.5 low/medium | `sonnet-worker` or `sonnet-task` |
+| Implementation or frontend/UX needing fresh context | Opus high | `opus-worker` or `opus-task` |
 | Architecture input, difficult diagnosis, complex analysis or implementation | Fable high | `fable-specialist` or `fable-task` |
 
-Use Fable early for difficult scopes; a failed Sol or Opus run is not required.
-Brief it with [fable.md](fable.md).
-Either entry owner may choose any listed worker by fit. Avoid duplicate work;
-review effort follows `reviews.md`. Native Claude workers use the pinned agent
-types in [claude-native.md](claude-native.md).
+Codex routes (native workers in Codex, `codex exec` from Claude): Sol high for
+implementation, medium for bounded analysis, xhigh for difficult diagnosis;
+Luna low/medium for mechanical work; Terra low/medium for writing and visual QA
+([terra.md](terra.md)). They save Claude tokens on suitable scopes.
+
+Use Fable early for difficult scopes; a failed Opus run is not required.
+Brief it with [fable.md](fable.md). Avoid duplicate work; review effort
+follows `reviews.md`. Native Claude workers use the pinned agent types in
+[claude-native.md](claude-native.md).
 
 For native Codex workers, set both `model` and `reasoning_effort`; use
 `fork_turns: "none"` with a fresh brief when that interface supports it.
@@ -33,9 +39,9 @@ with the entry owner.
 
 ## Direct Claude to Codex
 
-From Claude, use installed `codex exec` in host context. Native Codex workers
-exist only inside Codex. Run the compact catalog filter in [routing.md](routing.md)
-before the first hand-off. If pipelines are disallowed, use a private temporary
+From Claude, use installed `codex exec` in host context; native Codex workers
+exist only inside Codex. Run the compact catalog filter in
+[routing.md](routing.md) before the first hand-off. If pipelines are disallowed, use a private temporary
 catalog file and run `jq` separately. Never dump the raw catalog.
 
 ```sh

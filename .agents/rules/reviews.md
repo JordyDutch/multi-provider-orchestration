@@ -1,7 +1,6 @@
 # Independent reviews
 
-Read this guide for opposite-provider reviews, clean-tree audits, review helper
-behavior, or review recovery.
+Read this guide for opposite-provider reviews, audits, helpers, or recovery.
 
 ## When review is required
 
@@ -22,17 +21,17 @@ review necessary. Do not use a vague `substantial` label as the only trigger.
 | --- | --- |
 | Normal bounded Codex-authored behavior | Opus 5.5 (`claude-opus-5-5`) at high |
 | Complex or cross-cutting Codex-authored work | Fable 5.2 (`claude-fable-5-2`) at xhigh |
-| Normal bounded Claude-authored behavior | Sol at xhigh |
+| Normal bounded Claude-authored behavior | Sol at high (`SOL_REVIEW_EFFORT=high`) |
 | Complex or cross-cutting Claude-authored work | Sol at xhigh |
 | Exceptionally hard, unresolved, or critical Claude-authored work | Astra (`gpt-6.2-astra`) at xhigh; max only for the hardest unresolved judgement |
 | Critical Codex-authored work | Fable 5.2 at xhigh; add Opus 5.5 at high only when a second Claude perspective materially reduces risk |
 
 These risk-based routes follow the implementation author, not the orchestrator.
-Under Astra, Claude-written code gets an independent Sol review; Codex-written
+Claude-written code gets an independent Sol or Astra review; Codex-written
 code gets Claude review. For mixed authorship, review each scope across providers;
 use an independent reviewer session, including when the owner wrote that scope.
-Complexity alone does not bypass Sol. Escalate only for concrete unresolved
-questions or critical consequences; the owner retains final integration.
+Escalate only for concrete unresolved questions or critical consequences; the
+owner retains final integration.
 If Astra cannot review the change, report it; use Sol xhigh/max once if adequate.
 Otherwise stop the affected scope. Helpers never automatically downgrade.
 
@@ -92,7 +91,7 @@ A declined Fable review follows [fable.md](fable.md).
 
 ## Codex helpers from Claude
 
-`sol-review` pins `gpt-6.2-sol` at xhigh; `astra-review` pins `gpt-6.2-astra`
+`sol-review` pins `gpt-6.2-sol` at xhigh (high for normal bounded work); `astra-review` pins `gpt-6.2-astra`
 at high (request xhigh for an exceptional review). Both use ephemeral read-only
 sessions and keep the calling orchestrator as owner, including Astra when
 reviewing Claude contributions. The shared script dispatches by executable name.
@@ -104,7 +103,8 @@ Requires `jq`; `codex debug models` must confirm the exact model and effort
 before inference.
 
 ```sh
-sol-review "Review the current change for concrete defects and missing tests."
+SOL_REVIEW_EFFORT=high sol-review "Review this bounded change for defects."
+sol-review "Review this complex change for defects and missing tests."
 SOL_REVIEW_MODE=audit sol-review "Audit only the named repository paths."
 SOL_REVIEW_DIFF_PATH=src/auth sol-review "Review only this path."
 ASTRA_REVIEW_EFFORT=xhigh astra-review "Review this critical Claude-authored change."
@@ -120,5 +120,5 @@ ASTRA_REVIEW_DIFF_PATH=src/auth astra-review "Review only this path."
 - Never send credentials, private keys, personal data, or unrelated changes.
 - Ask for findings ordered by severity with file/line evidence, impact, and
   missing-test assessment.
-- The owner validates every finding, makes corrections, and reruns affected
-  checks. A reviewer does not take ownership by returning an opinion.
+- The owner validates every finding, fixes it, and reruns affected checks; a
+  reviewer never takes ownership.

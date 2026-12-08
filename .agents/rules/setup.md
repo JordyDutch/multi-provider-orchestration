@@ -17,7 +17,8 @@ Claude agent types from `.claude/agents/` into `~/.claude/agents/`, installs the
 review, task, and refresh helpers under `~/.local/bin`, adds exactly one
 `@~/.codex/AGENTS.md` import to `~/.claude/CLAUDE.md`, and pins the advisor in
 `~/.claude/settings.json`. It preserves existing Claude-only instructions,
-unrelated agents, and other settings, backs up differing installed files, and
+unrelated agents, and other settings, backs up differing installed files (helper
+backups go off `PATH` to `~/.local/share/multi-provider-orchestration/`), and
 verifies all copies byte-for-byte. It requires `jq`. Claude Code reloads changed
 agent types; restart a session that started before `~/.claude/agents/` existed.
 When `CLAUDE_CONFIG_DIR` is set, the Claude files go under that absolute path
@@ -82,6 +83,14 @@ Add repository-specific rules under `## This repo` in the destination root
 
 ## Defaults
 
+Claude-led work is the default: start Claude Code on Opus 5.5 at high effort
+with the installed Fable advisor, and use `sol-review` or `astra-review` for
+reviews:
+
+```sh
+claude --model claude-opus-5-5 --effort high
+```
+
 For Codex-led orchestration, use Astra as the entry owner after verifying access:
 
 ```toml
@@ -89,21 +98,10 @@ model = "gpt-6.2-astra"
 model_reasoning_effort = "high"
 ```
 
-Use `high` normally and `xhigh` for a decisive hard stage. To select the owner
-for one session:
-
-```sh
-codex --model gpt-6.2-astra -c 'model_reasoning_effort="high"'
-```
-
-Sol handles bounded and complex execution and regular reviews; Luna handles
-mechanical work. Terra handles writing, visuals, and bounded app tasks through
-[terra.md](terra.md), with separate tool and authorization checks.
-Astra can assign Opus frontend/UX or implementation and involve
-Fable early for architecture input, difficult diagnosis, or complex execution
-while retaining ownership. Fable owns direct Claude-led entry sessions and can
-assign suitable Sol, Luna, Terra, Haiku, Sonnet, or Opus scopes. Launch routes live in
-[delegation.md](delegation.md).
+Use `high` normally and `xhigh` for a decisive hard stage. Sol handles Codex-led
+execution, Luna mechanical work, and Terra writing, visuals, and bounded app
+tasks through [terra.md](terra.md). Either owner may assign the Claude routes.
+Launch routes live in [delegation.md](delegation.md).
 
 The installer adds `opus-task`, `fable-task`, `sonnet-task`, and `haiku-task`
 for scoped Claude assignments, alongside the independent review helpers. It
