@@ -5,7 +5,8 @@ images, screenshots, and charts, visual QA, or bounded already-authorized tasks
 in supported browsers, desktop surfaces, and apps. Examples include checking
 desktop/mobile clipping, asset crops, and text placement against supplied screens.
 
-Astra remains the Codex owner; Fable owns direct Claude-led sessions. Sol keeps
+The entry owner (Astra or Opus) keeps ownership; Terra saves owner tokens on
+writing and visual scopes. Sol keeps
 code implementation at high and difficult diagnosis at xhigh; Luna keeps
 mechanical work at low/medium. Return uncertain architecture, security, or
 business decisions to the owner. Choose Terra by scope and available tools;
@@ -25,7 +26,7 @@ actual native worker launch fields, with fresh compact context where supported:
 ```
 
 For one simple writing/image task, set `reasoning_effort` to `low` instead.
-Confirm runtime model and effort on the first meaningful task. From a direct
+Confirm runtime model and effort on the first meaningful task. From a
 Claude-led session, use the CLI only for writing or static image inspection.
 Before launching, check `codex --version` and the compact live catalog: require
 CLI 0.159.0 or newer and the exact model and effort. A failed check stops that

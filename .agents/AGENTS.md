@@ -46,15 +46,16 @@ Mandatory reviews apply regardless of savings.
 - For a substantial, risky, multi-provider, or multi-agent task, open the
   `ORCHESTRATION.md` beside this file and read only the relevant linked
   playbooks.
-- For the no-playbook route in Codex-led work, use Luna (`gpt-6-luna`) at `low`
-  for mechanical work or `medium` for multiple items; Sol (`gpt-6.2-sol`) at
-  `medium` when bounded judgement is needed. In Claude-led work, the owner may
-  use those specialists or pinned Haiku and Sonnet agents.
-- Astra owns Codex orchestration and delegates by fit to Sol, Luna, Terra, Opus,
-  Fable, Sonnet, or Haiku. Fable owns only direct Claude-led sessions. Use
-  `rules/routing.md` to choose and `rules/delegation.md` to launch workers;
-  pin native Claude workers and the advisor via `rules/claude-native.md`.
-  The owner integrates and verifies; delegation never transfers ownership.
+- Claude first: Opus 5.5 (`claude-opus-5-5`, high) owns Claude-led sessions
+  with the Fable advisor; Fable 5.2 (`claude-fable-5-2`, high) takes requested,
+  hard, or architectural scopes. To save Claude tokens, delegate by strength
+  when it pays off: Haiku search, Sonnet or Luna mechanical work, Sol bounded
+  code, Terra writing/visuals. Codex models review Claude work.
+- Codex-led sessions: Astra owns; Luna (`gpt-6-luna`) at `low` for mechanical
+  work, Sol (`gpt-6.2-sol`) at `medium` for bounded judgement.
+- Choose with `rules/routing.md`, launch with `rules/delegation.md`, pin via
+  `rules/claude-native.md`. The owner integrates and verifies; a hand-off
+  never transfers ownership.
 - Pin exact Claude IDs: `claude-opus-5-5`, `claude-fable-5-2`,
   `claude-sonnet-5-5`, and `claude-haiku-5-5`; never silently use older models.
 - Require an opposite-provider review for security, authentication,
@@ -62,8 +63,8 @@ Mandatory reviews apply regardless of savings.
   architecture, unfamiliar behavioral changes, conflicting evidence, and hard
   diagnoses. A primary-source-backed factual lookup or deterministic change with
   decisive verification does not require a second provider.
-- Select and recover reviews with `rules/reviews.md` via the router.
-  Run Claude review helpers and authentication checks in host context.
+- Select reviews with `rules/reviews.md`. Run review helpers and their
+  authentication checks in host context.
 - Parallelize only independent meaningful workstreams. Give each worker a
   bounded scope, prevent nested delegation unless explicitly authorized, keep
   writes non-overlapping, and collect every result before completion.

@@ -53,19 +53,18 @@ with the full conversation. The installer pins it in
 ```
 
 `/advisor fable` saves the alias instead; the next installer run, such as the
-next day's refresh, restores the pin, as does `/advisor claude-fable-5-2`. An advisor must rank at or above the model
-calling it. Fable 5.2 qualifies for every Claude main model; a Fable 5.2
-session accepts only Fable 5.2 as its advisor, so move the main model, the
+next day's refresh, restores the pin, as does `/advisor claude-fable-5-2`. An
+advisor must rank at or above the model calling it. Fable 5.2 qualifies for
+every Claude main model; a Fable 5.2 session accepts only Fable 5.2 as its advisor, so move the main model, the
 advisor pin, and every helper pin together. See
 [advisor pairings](https://code.claude.com/docs/en/advisor#choose-an-advisor-model)
 and the [Fable 5.2 pairing rule](https://platform.claude.com/docs/en/models/fable-5-2/migration-guide#fable-5-2-advisor-pairs).
 
-- Fable 5.2 owns Claude-led sessions under [routing.md](routing.md) and
-  [fable.md](fable.md). An Opus
-  5.5 or Sonnet 5.5 session keeps the Fable advisor on for routine decisions;
-  before work that routing assigns to the Fable owner, switch with
-  `/model claude-fable-5-2` or hand off. Advice neither owns the work nor
-  replaces a review required by [reviews.md](reviews.md).
+- Opus 5.5 owns Claude-led sessions under [routing.md](routing.md) and keeps
+  the Fable advisor on for routine decisions. For work routing or the user
+  assigns to Fable, hand off to `fable-specialist` or `fable-task`, or start a
+  fresh `/model claude-fable-5-2` session; see [fable.md](fable.md). Advice
+  neither owns the work nor replaces a review required by [reviews.md](reviews.md).
 - Subagents inherit the advisor when their own model passes the pairing check.
   There is no per-agent switch; each call reads that worker's whole context at
   Fable rates, billed to usage credits on some plans.

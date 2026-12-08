@@ -1,8 +1,10 @@
 # Multi-provider orchestration
 
-A portable, provider-neutral setup for combining OpenAI Codex and Claude Code
-with risk-based model routing, focused opposite-provider review, bounded
-parallelism, and verified global installation.
+A portable setup for combining Claude Code and OpenAI Codex with risk-based
+model routing, focused opposite-provider review, bounded parallelism, and
+verified global installation. It is Claude first: a Claude owner plans and
+integrates, delegates by strength to save Claude tokens, and OpenAI models
+review Claude work. Codex-led sessions remain supported.
 
 The layout avoids loading the full baseline twice while remaining self-contained
 for people who clone the repository before installing it.
@@ -83,7 +85,9 @@ The installer:
 - writes the Claude files under `CLAUDE_CONFIG_DIR` instead of `~/.claude`
   when that variable is set, and stops before any write if it is not an
   absolute path;
-- backs up differing installed files and verifies every copy byte-for-byte.
+- backs up differing installed files (helper backups go to
+  `~/.local/share/multi-provider-orchestration/helper-backups/`, off `PATH`)
+  and verifies every copy byte-for-byte.
 
 After installation, Codex loads the compact global baseline and then only the
 repository-specific root instructions. Claude loads the same global baseline
@@ -127,10 +131,14 @@ missing, or failing checkouts stop safely without overwriting user work.
 
 ## Model and reasoning routes
 
-Astra owns Codex orchestration and assigns work to Sol, Luna, Terra, Haiku, Sonnet, Opus, and Fable.
-Astra keeps the plan, task allocation, integration, and final judgement even
-when Claude executes a scope. Fable owns only direct Claude-led entry sessions.
-Both entry owners can choose suitable Sol, Luna, Terra, Haiku, Sonnet, or Opus scopes. The
+Opus 5.5 (`claude-opus-5-5`) at `high` owns Claude-led sessions with the Fable
+advisor. Fable 5.2 (`claude-fable-5-2`) handles requested work, hard
+diagnosis, architecture, and complex scopes. The owner delegates by strength to
+save Claude tokens: Haiku search, Sonnet or Luna mechanical work, Sol bounded
+implementation, Terra writing and visual QA. Sol and Astra review Claude work.
+In Codex-led sessions, Astra owns orchestration and assigns work to Sol, Luna,
+Terra, Haiku, Sonnet, Opus, and Fable, keeping the plan, integration, and final
+judgement. The
 canonical [model routing guide](.agents/rules/routing.md) contains model IDs, roles,
 effort levels, escalation, access checks, and live sources. The baseline keeps
 only the defaults needed for small tasks that do not load a playbook.
@@ -155,8 +163,8 @@ or security review. The CLI route requires Codex CLI 0.159.0 or newer; see
 browser/app access or comparative performance or cost savings.
 
 Use Fable early for architecture input, difficult diagnosis, or complex
-execution when its capability fits. Astra can select it directly without first
-requiring a failed Sol or Opus attempt.
+execution when its capability fits, without first requiring a failed Opus or
+Sol attempt.
 
 Choose a specialist after a cheap scope check only with a known scope,
 sufficient capability, decisive checks, and expected net savings. Keep unclear
@@ -183,9 +191,8 @@ and return contract. Astra launches native Codex workers with explicit model
 and effort: Sol `high` for implementation (`xhigh` for difficult diagnosis), or
 Luna `low` for mechanical work (`medium` for batches), or Terra `low`/`medium`
 for the writing, visual, and supported app scopes above. Use a fresh compact brief
-where supported. Unconfigured workers can inherit the parent's model. Direct
-Claude-led Fable can assign the same Codex specialists through installed
-`codex exec`, with explicit model, effort, working directory, and sandbox. The
+where supported. Unconfigured workers can inherit the parent's model. A Claude-led owner
+can assign the same Codex specialists through installed `codex exec`, with explicit model, effort, working directory, and sandbox. The
 delegation guide gives the exact CLI route and compact catalog preflight. Start
 read-only; use `workspace-write` only for already-authorized local edits in
 isolated or non-overlapping paths. Capture the first run's exit status, result,
@@ -266,8 +273,8 @@ Claude Code reloads changed definitions, but a session that started before
 `~/.claude/agents/` existed needs a restart. Spawn them by agent type without a
 `model` override; the Agent tool's `model` parameter accepts only aliases. In
 workflow scripts, pass an exact model ID and effort to every `agent()` call.
-An Opus or Sonnet session still switches to Fable 5.2 for work the routing
-guide assigns to the Fable owner. The [Fable guide](.agents/rules/fable.md)
+For work the routing guide or the user assigns to Fable, hand off to
+`fable-specialist` or `fable-task`, or start a fresh Fable 5.2 session. The [Fable guide](.agents/rules/fable.md)
 covers its effort levels, brief style, orchestration behavior, and limits.
 
 The [advisor](https://code.claude.com/docs/en/advisor) lets the working model
@@ -347,7 +354,8 @@ untracked changes:
 ```sh
 claude-review "Review the changed behavior and missing tests."
 fable-review "Review this cross-cutting change."
-sol-review "Review the changed behavior and missing tests."
+SOL_REVIEW_EFFORT=high sol-review "Review this bounded Claude-authored change."
+sol-review "Review this complex change and its missing tests."
 ASTRA_REVIEW_EFFORT=xhigh astra-review "Review this critical Claude-authored change."
 ```
 
@@ -384,7 +392,8 @@ Prefer a path scope; raise
 at high and reads only `ASTRA_REVIEW_*` settings; it never automatically falls
 back to Sol. Use `ASTRA_REVIEW_EFFORT=xhigh` for critical Claude-authored work,
 or `max` only for the hardest unresolved judgement. `sol-review` pins
-`gpt-6.2-sol` at xhigh for normal and complex Claude-code reviews. It reads only
+`gpt-6.2-sol` at xhigh by default for complex Claude-code reviews; set
+`SOL_REVIEW_EFFORT=high` for normal bounded changes. It reads only
 `SOL_REVIEW_*`; `SOL_REVIEW_MODEL` must be `gpt-6.2-sol` when set. To request
 Astra, call `astra-review` explicitly; a Sol model override can no longer select
 another model. Both helpers retain the calling orchestrator as owner.
