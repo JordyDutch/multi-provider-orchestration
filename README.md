@@ -104,6 +104,8 @@ its installed path. If `~/.local/bin` is missing from `PATH`, another executable
 shadows a helper, or the shell check fails, the installer exits with status 5.
 Files have already been copied at that point. Fix `SHELL` or the shell's `PATH`
 and rerun the installer; daily refresh records success only after this passes.
+When `SHELL` is not exported, as in many agent and service shells, the check
+uses the account's login shell from `getent passwd`.
 
 Upgrades install the new router and `.agents/rules/` content together. An older
 `~/.codex/playbooks/` directory is left intact for existing references; the new

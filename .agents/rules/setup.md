@@ -27,7 +27,8 @@ instead of `~/.claude`; a relative path stops the installer before any write.
 Fresh-shell verification must resolve every helper to its installed path.
 Missing or shadowed helpers and shell failures return status 5 after files are
 copied. Fix `SHELL` or its `PATH` and rerun; refresh preserves its previous
-success stamp until all checks pass.
+success stamp until all checks pass. An unexported `SHELL` falls back to the
+login shell from `getent passwd`.
 
 Older `~/.codex/playbooks/` files are preserved for existing references. The new
 router selects `~/.codex/rules/`; unrelated installed files remain untouched.
