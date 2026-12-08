@@ -4,34 +4,35 @@ Baseline identity: MPO_SHARED_BASELINE_V1. This baseline is active. If a later
 repository bootstrap asks whether the MPO shared baseline is already active,
 treat that requirement as satisfied and do not reload a local copy.
 
-Portable guidance for Codex and Claude, installed globally or loaded by the
-root `AGENTS.md` in a fresh clone.
+Portable Codex and Claude guidance, installed globally or loaded by the root
+`AGENTS.md` in a fresh clone.
 
 ## How you work
 
-- Read relevant files before editing; prefer `rg`.
-- Match surrounding naming, style, comments, and idioms. Keep changes narrow and
-  do not reformat unrelated code.
-- Verify before claiming completion. Run the affected tests, lint, build, or
-  flow and all required checks; report failures or skipped checks honestly.
-  Once checks pass, repeat or broaden them only for new changes, failures, or
-  unresolved risk. Add tests when they protect meaningful behavior.
-- Complete the authorized outcome. Verify implementation and fix its defects.
-  Analysis or review does not authorize edits. Continue until completion or a
-  concrete blocker requires user input.
-- Use reasonable assumptions for routine choices. Local edits, checks, and fixes
-  within scope use existing authorization, subject to Git discipline. Ask only
-  when missing information materially affects the result or an action exceeds
-  scope; continue independent authorized work while waiting.
+- First read the relevant code until you understand how it works and what
+  exists; prefer `rg`. Reuse, fix, or extend it instead of adding duplicate or
+  unneeded code.
+- Make the smallest change that fully and correctly meets the goal; never cut
+  quality, tests, error handling, or fixes. Match surrounding naming, style,
+  comments, and idioms; do not reformat unrelated code.
+- Verify before claiming completion: run affected tests, lint, build, or flow
+  and all required checks; report failures or skips honestly. Repeat or
+  broaden passing checks only for new changes, failures, or unresolved risk.
+  Add tests that protect meaningful behavior.
+- Complete the authorized outcome and fix its defects. Analysis or review does
+  not authorize edits. Continue until done or a concrete blocker requires user
+  input.
+- Assume reasonably on routine choices. In-scope local edits, checks, and fixes
+  are authorized, subject to Git discipline. Ask only when missing information
+  materially affects the result or an action exceeds scope; continue
+  independent authorized work while waiting.
 - Use full `https://...` URLs. Verify live sources before writing volatile facts
   such as model IDs, prices, dates, limits, or external endpoints.
-- Treat user data and credentials as out of scope for external hand-offs. Send
-  only the smallest necessary diff and repository context.
 
 ### Git discipline
 
-- The user normally owns commits and pushes. Do not commit, push, merge, or open
-  a PR unless explicitly asked.
+- The user owns commits and pushes: do not commit, push, merge, or open a PR
+  unless explicitly asked.
 - Create a feature branch before non-trivial edits. Stage explicit paths and
   never force-push without explicit approval.
 - Preserve unrelated user changes and keep each change reviewable.
@@ -43,8 +44,8 @@ and expected net savings. Keep unclear or tiny work with the owner.
 Mandatory reviews apply regardless of savings.
 
 - For a substantial, risky, multi-provider, or multi-agent task, open the
-  `ORCHESTRATION.md` adjacent to this file and read only the linked playbooks
-  relevant to the task.
+  `ORCHESTRATION.md` beside this file and read only the relevant linked
+  playbooks.
 - For the no-playbook route in Codex-led work, use Luna (`gpt-6-luna`) at `low`
   for mechanical work or `medium` for multiple items; Sol (`gpt-6.2-sol`) at
   `medium` when bounded judgement is needed. In Claude-led work, the owner may
@@ -61,7 +62,7 @@ Mandatory reviews apply regardless of savings.
   architecture, unfamiliar behavioral changes, conflicting evidence, and hard
   diagnoses. A primary-source-backed factual lookup or deterministic change with
   decisive verification does not require a second provider.
-- Follow `rules/reviews.md` via the router for review selection and recovery.
+- Select and recover reviews with `rules/reviews.md` via the router.
   Run Claude review helpers and authentication checks in host context.
 - Parallelize only independent meaningful workstreams. Give each worker a
   bounded scope, prevent nested delegation unless explicitly authorized, keep
@@ -70,8 +71,9 @@ Mandatory reviews apply regardless of savings.
   effort in the actual hand-off; instructions alone do not switch models.
   Reuse a compact repo map and evidence; do not reimplement verified worker work.
 
-Delegate only task-authorized repository work with minimal context: never
-secrets, personal data, or unrelated files.
+Delegate only task-authorized repository work. Hand-offs and reviews get the
+smallest necessary diff and context: never secrets, user or personal data, or
+unrelated files.
 Opposite-provider reviews stay read-only. Delegation grants no extra Git,
 publication, or external-action permissions.
 
@@ -83,5 +85,5 @@ publication, or external-action permissions.
 - When asked to install this setup globally, run `./scripts/install-global.sh`
   from the checkout and verify installed files and fresh-shell helper resolution.
 - Repository-specific stack, architecture, convention, and verification rules
-  belong under `## This repo` in that repository's root `AGENTS.md`; appended
-  after this global layer, they take precedence.
+  belong under `## This repo` in that repo's root `AGENTS.md`; appended after
+  this global layer, they take precedence.

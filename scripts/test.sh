@@ -69,6 +69,10 @@ grep -qF "Helpers preflight authentication; do not duplicate checks." \
 grep -qF "Claude output is buffered; poll the same live process" \
   "$repo_dir/.agents/rules/reviews.md"
 grep -qF "prevent nested delegation" "$repo_dir/.agents/AGENTS.md"
+grep -qF "Reuse, fix, or extend it instead of adding duplicate" \
+  "$repo_dir/.agents/AGENTS.md"
+grep -qF "smallest change that fully and correctly meets the goal" \
+  "$repo_dir/.agents/AGENTS.md"
 grep -qF "refresh-global-setup" "$repo_dir/.agents/AGENTS.md"
 test "$(wc -c <"$repo_dir/.agents/AGENTS.md")" -le 5000
 test "$(wc -c <"$repo_dir/.agents/ORCHESTRATION.md")" -le 2500
