@@ -367,6 +367,14 @@ test ! -e "$1"
 # A clean machine needs the same complete instruction tree as an upgrade.
 fresh_home="$test_home/fresh-home"
 HOME="$fresh_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
+# Without an exported SHELL, verification uses the account's login shell.
+getent_bin="$test_home/getent-bin"
+mkdir -p "$getent_bin"
+printf '#!/bin/sh\nprintf "%%s\\n" "user:x:1000:1000::/home/user:%s"\n' \
+  "$test_shell" >"$getent_bin/getent"
+chmod +x "$getent_bin/getent"
+env -u SHELL HOME="$fresh_home" PATH="$getent_bin:$PATH" \
+  "$repo_dir/scripts/install-global.sh" >/dev/null
 cmp -s "$repo_dir/.agents/AGENTS.md" "$fresh_home/.codex/AGENTS.md"
 cmp -s "$repo_dir/.agents/ORCHESTRATION.md" \
   "$fresh_home/.codex/ORCHESTRATION.md"

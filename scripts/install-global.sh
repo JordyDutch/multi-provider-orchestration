@@ -305,6 +305,12 @@ printf '%s\n' \
   "Claude import preserved in $claude_rules" \
   "Claude advisor pinned to $fable_model in $claude_settings"
 
+# Agent and service shells often run without an exported SHELL; fall back to
+# the account's login shell so verification checks the real shell setup.
+if [ -z "${SHELL:-}" ] && command -v getent >/dev/null 2>&1; then
+  SHELL="$(getent passwd "$(id -un)" | cut -d: -f7)"
+fi
+
 shell_verification_failed=0
 fresh_helper=''
 if [ -n "${SHELL:-}" ] && [ -x "$SHELL" ]; then
