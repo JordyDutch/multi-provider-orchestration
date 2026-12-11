@@ -95,7 +95,7 @@ claude --model claude-opus-5-5 --effort high
 For Codex-led orchestration, use Astra as the entry owner after verifying access:
 
 ```toml
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 ```
 

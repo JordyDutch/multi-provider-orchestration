@@ -6,13 +6,13 @@ case "$(basename "$0")" in
   astra-review|astra-review.sh)
     reviewer="Astra"
     env_prefix="ASTRA_REVIEW"
-    model="${ASTRA_REVIEW_MODEL:-gpt-6.2-astra}"
+    model="${ASTRA_REVIEW_MODEL:-gpt-6.3-astra}"
     effort="${ASTRA_REVIEW_EFFORT:-high}"
     review_mode="${ASTRA_REVIEW_MODE:-review}"
     diff_path="${ASTRA_REVIEW_DIFF_PATH:-}"
     max_diff_bytes="${ASTRA_REVIEW_MAX_DIFF_BYTES:-200000}"
-    if [ "$model" != "gpt-6.2-astra" ]; then
-      echo "Astra review unavailable: model must be pinned to gpt-6.2-astra." >&2
+    if [ "$model" != "gpt-6.3-astra" ]; then
+      echo "Astra review unavailable: model must be pinned to gpt-6.3-astra." >&2
       exit 64
     fi
     ;;
