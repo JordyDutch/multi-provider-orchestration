@@ -103,8 +103,11 @@ grep -qF "focused verification; no automatic review" \
   "$repo_dir/.agents/ORCHESTRATION.md"
 grep -qF '`rules/routing.md` is the canonical model and effort ladder' \
   "$repo_dir/.agents/ORCHESTRATION.md"
-grep -qF '| Codex owner | GPT-6.2 Astra (`gpt-6.2-astra`) | `high` |' \
+grep -qF '| Codex owner | GPT-6.3 Astra (`gpt-6.3-astra`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
+grep -qF '.slug == "gpt-6.3-astra"' "$repo_dir/.agents/rules/routing.md"
+grep -qxF 'model = "gpt-6.3-astra"' "$repo_dir/.agents/rules/setup.md"
+grep -qF '`astra-review` pins `gpt-6.3-astra`' "$repo_dir/.agents/rules/reviews.md"
 grep -qF '| Codex implementation specialist | GPT-6.2 Sol (`gpt-6.2-sol`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF '| Claude owner | Opus 5.5 (`claude-opus-5-5`) | `high` |' \
@@ -651,7 +654,7 @@ fi
 ln -s "$jq_bin" "$fake_bin/jq"
 FAKE_CODEX_CATALOG="$test_home/models.json"
 export FAKE_CODEX_CATALOG
-jq -n '{models: ["gpt-6.2-sol", "gpt-6.2-astra"] | map({
+jq -n '{models: ["gpt-6.2-sol", "gpt-6.3-astra"] | map({
   slug: ., supported_reasoning_levels:
     ["low", "medium", "high", "xhigh", "max"] | map({effort: .})
 })}' >"$FAKE_CODEX_CATALOG"
@@ -1099,7 +1102,7 @@ grep -qF "diff --git a/tracked.txt b/tracked.txt" "$test_home/sol.stdin"
 
 # The installed Sol entry point keeps its exact model even with Astra settings.
 PATH="$fake_bin:/usr/bin:/bin" \
-  SOL_REVIEW_MODEL=gpt-6.2-sol ASTRA_REVIEW_MODEL=gpt-6.2-astra \
+  SOL_REVIEW_MODEL=gpt-6.2-sol ASTRA_REVIEW_MODEL=gpt-6.3-astra \
   CAPTURE_ARGS="$test_home/installed-sol.args" \
   CAPTURE_STDIN="$test_home/installed-sol.stdin" \
   "$test_home/.local/bin/sol-review" "Review only." >/dev/null
@@ -1116,7 +1119,7 @@ grep -qF 'SOL_REVIEW_EFFORT=high sol-review' "$repo_dir/.agents/rules/reviews.md
 grep -qF 'Terra saves owner tokens' "$repo_dir/.agents/rules/terra.md"
 grep -qF 'offered, not forced per step' "$repo_dir/.agents/rules/execution.md"
 
-for invalid_model in gpt-6.1-sol gpt-6-sol gpt-5.6-sol gpt-6.2-astra gpt-6-luna gpt-5.6-terra gpt-6.1-terra sol unavailable; do
+for invalid_model in gpt-6.1-sol gpt-6-sol gpt-5.6-sol gpt-6.2-astra gpt-6.3-astra gpt-6-luna gpt-5.6-terra gpt-6.1-terra sol unavailable; do
   if PATH="$fake_bin:/usr/bin:/bin" SOL_REVIEW_MODEL="$invalid_model" \
     CAPTURE_ARGS="$test_home/sol-invalid-model.args" \
     CAPTURE_STDIN="$test_home/sol-invalid-model.stdin" \
@@ -1131,7 +1134,7 @@ done
 
 # Old, malformed, failed, or effort-incompatible catalogs must prevent inference.
 printf '%s\n' '{"models":[{"slug":"gpt-5.6-sol"}]}' >"$test_home/old-models.json"
-jq '.models[].slug |= (if . == "gpt-6.2-sol" then "gpt-6.1-sol" else "gpt-6-astra" end)' \
+jq '.models[].slug |= (if . == "gpt-6.2-sol" then "gpt-6.1-sol" else "gpt-6.2-astra" end)' \
   "$FAKE_CODEX_CATALOG" >"$test_home/prior-models.json"
 printf '%s\n' 'not-json' >"$test_home/invalid-models.json"
 jq '.models[].supported_reasoning_levels = [{effort: "low"}]' \
@@ -1332,7 +1335,7 @@ PATH="$fake_bin:/usr/bin:/bin" \
   CAPTURE_ARGS="$test_home/astra.args" \
   CAPTURE_STDIN="$test_home/astra.stdin" \
   "$astra_helper" "Review only." >/dev/null
-grep -qxF "gpt-6.2-astra" "$test_home/astra.args"
+grep -qxF "gpt-6.3-astra" "$test_home/astra.args"
 grep -qxF 'model_reasoning_effort="high"' "$test_home/astra.args"
 grep -qxF "read-only" "$test_home/astra.args"
 grep -qxF -- "--ephemeral" "$test_home/astra.args"
@@ -1341,7 +1344,7 @@ grep -qF "+astra-change" "$test_home/astra.stdin"
 
 printf '%s\n' "unrelated" >unrelated-astra.txt
 PATH="$fake_bin:/usr/bin:/bin" \
-  ASTRA_REVIEW_DIFF_PATH=tracked.txt ASTRA_REVIEW_EFFORT=xhigh \
+  ASTRA_REVIEW_MODEL=gpt-6.3-astra ASTRA_REVIEW_DIFF_PATH=tracked.txt ASTRA_REVIEW_EFFORT=xhigh \
   CAPTURE_ARGS="$test_home/astra-scoped.args" \
   CAPTURE_STDIN="$test_home/astra-scoped.stdin" \
   "$astra_helper" "Review only." >/dev/null
@@ -1354,6 +1357,7 @@ fi
 rm unrelated-astra.txt
 
 for invalid_setting in \
+  ASTRA_REVIEW_MODEL=gpt-6.2-astra \
   ASTRA_REVIEW_MODEL=gpt-6-astra \
   ASTRA_REVIEW_MODEL=gpt-6-sol \
   ASTRA_REVIEW_MODEL=gpt-6.2-sol \
@@ -1423,7 +1427,7 @@ PATH="$fake_bin:/usr/bin:/bin" FAKE_CODEX_STATUS=42 \
   "$astra_helper" "Review only." >/dev/null || astra_status=$?
 test "$astra_status" -eq 42
 test "$(wc -l <"$test_home/astra-failure.calls")" -eq 1
-grep -qxF "gpt-6.2-astra" "$test_home/astra-failure.args"
+grep -qxF "gpt-6.3-astra" "$test_home/astra-failure.args"
 
 git checkout -- tracked.txt
 if PATH="$fake_bin:/usr/bin:/bin" \

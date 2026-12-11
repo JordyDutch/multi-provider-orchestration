@@ -10,7 +10,7 @@ Verify Codex availability before the first hand-off, review, or retry.
 codex debug models | jq -r '
   .models[]
   | select(
-      .slug == "gpt-6.2-astra"
+      .slug == "gpt-6.3-astra"
       or .slug == "gpt-6.2-sol"
       or .slug == "gpt-6-luna"
       or .slug == "gpt-6.1-terra"
@@ -39,7 +39,7 @@ to save Claude tokens; Codex models review Claude work.
 | Claude hard-problem specialist | Fable 5.2 (`claude-fable-5-2`) | `high` | On request, hard diagnosis, architecture, complex scopes, cross-cutting reviews of Codex work; [fable.md](fable.md) |
 | Claude efficient | Sonnet 5.5 (`claude-sonnet-5-5`) | `low` | Mechanical edits via `sonnet-task` or the medium-pinned `sonnet-worker`; medium for batches |
 | Claude fast | Haiku 5.5 (`claude-haiku-5-5`) | `low` | Read-only search and extraction via `haiku-scout` or `haiku-task`; no tallies |
-| Codex owner | GPT-6.2 Astra (`gpt-6.2-astra`) | `high` | Codex-led planning and integration; critical reviews of Claude work |
+| Codex owner | GPT-6.3 Astra (`gpt-6.3-astra`) | `high` | Codex-led planning and integration; critical reviews of Claude work |
 | Codex implementation specialist | GPT-6.2 Sol (`gpt-6.2-sol`) | `high` | Reviews Claude work via `sol-review`; scoped implementation |
 | Codex efficient | GPT-6 Luna (`gpt-6-luna`) | `low` | Mechanical and extraction work |
 | Codex writing/visual/app specialist | GPT-6.1 Terra (`gpt-6.1-terra`) | `low` | Writing, visual QA, bounded app work; [terra.md](terra.md) |

@@ -145,7 +145,7 @@ canonical [model routing guide](.agents/rules/routing.md) contains model IDs, ro
 effort levels, escalation, access checks, and live sources. The baseline keeps
 only the defaults needed for small tasks that do not load a playbook.
 
-Codex routing uses GPT-6.2 Astra (`gpt-6.2-astra`), GPT-6.2 Sol (`gpt-6.2-sol`),
+Codex routing uses GPT-6.3 Astra (`gpt-6.3-astra`), GPT-6.2 Sol (`gpt-6.2-sol`),
 Luna, and Terra. Sol handles everyday and complex implementation at `high` and
 difficult diagnosis at `xhigh`. Luna uses `low` for one mechanical pass or `medium` for batches. Table
 counts, groups, and totals use Luna `medium` with a code or CLI calculation
@@ -390,7 +390,7 @@ Both wrappers reject absolute paths and parent traversal, and
 fail before a model call when diff-plus-status evidence exceeds 200,000 bytes.
 Prefer a path scope; raise
 `CLAUDE_REVIEW_MAX_DIFF_BYTES`, `SOL_REVIEW_MAX_DIFF_BYTES`, or
-`ASTRA_REVIEW_MAX_DIFF_BYTES` only explicitly. `astra-review` pins `gpt-6.2-astra`
+`ASTRA_REVIEW_MAX_DIFF_BYTES` only explicitly. `astra-review` pins `gpt-6.3-astra`
 at high and reads only `ASTRA_REVIEW_*` settings; it never automatically falls
 back to Sol. Use `ASTRA_REVIEW_EFFORT=xhigh` for critical Claude-authored work,
 or `max` only for the hardest unresolved judgement. `sol-review` pins
