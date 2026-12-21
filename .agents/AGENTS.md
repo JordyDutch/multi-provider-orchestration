@@ -46,7 +46,7 @@ Mandatory reviews apply regardless of savings.
 - For a substantial, risky, multi-provider, or multi-agent task, open the
   `ORCHESTRATION.md` beside this file and read only the relevant linked
   playbooks.
-- Claude first: Opus 5.5 (`claude-opus-5-5`, high) owns Claude-led sessions
+- Claude first: Opus 5.6 (`claude-opus-5-6`, high) owns Claude-led sessions
   with the Fable advisor; Fable 5.2 (`claude-fable-5-2`, high) takes requested,
   hard, or architectural scopes. To save Claude tokens, delegate by strength
   when it pays off: Haiku search, Sonnet or Luna mechanical work, Sol bounded
@@ -56,8 +56,8 @@ Mandatory reviews apply regardless of savings.
 - Choose with `rules/routing.md`, launch with `rules/delegation.md`, pin via
   `rules/claude-native.md`. The owner integrates and verifies; a hand-off
   never transfers ownership.
-- Pin exact Claude IDs: `claude-opus-5-5`, `claude-fable-5-2`,
-  `claude-sonnet-5-5`, and `claude-haiku-5-5`; never silently use older models.
+- Pin exact Claude IDs: `claude-opus-5-6`, `claude-fable-5-2`,
+  `claude-sonnet-5-6`, and `claude-haiku-5-5`; never silently use older models.
 - Require an opposite-provider review for security, authentication,
   authorization, funds, destructive changes, data-loss risk, costly-to-reverse
   architecture, unfamiliar behavioral changes, conflicting evidence, and hard

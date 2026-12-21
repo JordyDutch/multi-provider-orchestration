@@ -78,9 +78,9 @@ chmod +x "$test_dir/bin/claude"
 
 printf 'Edit only src/example.txt. Literal shell text: $(touch %s/injection) and `date`.\n' \
   "$test_dir" >"$test_dir/brief"
-printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-opus-5-5":{}},"result":"Changed src/example.txt"}' >"$test_dir/opus.json"
+printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-opus-5-6":{}},"result":"Changed src/example.txt"}' >"$test_dir/opus.json"
 printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-fable-5-2":{}},"result":"Fable result"}' >"$test_dir/fable.json"
-printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-sonnet-5-5":{}},"result":"Sonnet result"}' >"$test_dir/sonnet.json"
+printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-sonnet-5-6":{}},"result":"Sonnet result"}' >"$test_dir/sonnet.json"
 printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-haiku-5-5":{}},"result":"Haiku result"}' >"$test_dir/haiku.json"
 printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-haiku-5-5":{},"claude-fable-5-2":{}},"result":"Haiku advised result"}' >"$test_dir/advisor.json"
 # Local /advisor output shapes, recorded from Claude Code 2.1.304; the
@@ -107,12 +107,12 @@ grep -qxF 'Changed src/example.txt' "$test_dir/out"
 grep -qxF "$test_dir/work dir" "$test_dir/cwd"
 grep -qF "Literal shell text: \$(touch $test_dir/injection) and \`date\`." "$test_dir/stdin"
 test ! -e "$test_dir/injection"
-grep -qxF 'claude-opus-5-5' "$test_dir/args"
+grep -qxF 'claude-opus-5-6' "$test_dir/args"
 grep -qxF 'high' "$test_dir/args"
 grep -qxF 'dontAsk' "$test_dir/args"
 grep -qxF 'Read,Grep,Glob' "$test_dir/args"
 grep -qxF 'none' "$test_dir/args"
-grep -qF 'model=claude-opus-5-5 effort=high mode=read-only advisor=off' "$test_dir/err"
+grep -qF 'model=claude-opus-5-6 effort=high mode=read-only advisor=off' "$test_dir/err"
 if grep -qxF -- '--settings' "$test_dir/args" || grep -qF 'advisorModel' "$test_dir/args"; then
   printf '%s\n' 'Advisor settings were passed without --advisor.' >&2
   exit 1
@@ -157,20 +157,20 @@ grep -qF 'model=claude-fable-5-2 effort=xhigh mode=edit' "$test_dir/err"
 FAKE_RESULT="$test_dir/sonnet.json" "$test_dir/bin/sonnet-task" \
   "$test_dir/work dir" "$test_dir/brief" >"$test_dir/out" 2>"$test_dir/err"
 grep -qxF 'Sonnet result' "$test_dir/out"
-grep -qxF 'claude-sonnet-5-5' "$test_dir/args"
+grep -qxF 'claude-sonnet-5-6' "$test_dir/args"
 grep -qxF 'low' "$test_dir/args"
 grep -qxF 'dontAsk' "$test_dir/args"
 grep -qxF 'Read,Grep,Glob' "$test_dir/args"
 grep -qxF -- '--restricted' "$test_dir/args"
 grep -qxF -- '--no-session-persistence' "$test_dir/args"
-grep -qF 'model=claude-sonnet-5-5 effort=low mode=read-only' "$test_dir/err"
+grep -qF 'model=claude-sonnet-5-6 effort=low mode=read-only' "$test_dir/err"
 FAKE_RESULT="$test_dir/sonnet.json" "$test_dir/bin/sonnet-task" --edit --effort medium \
   "$test_dir/work dir" "$test_dir/brief" >"$test_dir/out" 2>"$test_dir/err"
 grep -qxF 'Sonnet result' "$test_dir/out"
 grep -qxF 'medium' "$test_dir/args"
 grep -qxF 'acceptEdits' "$test_dir/args"
 grep -qxF 'Read,Grep,Glob,Edit,Write' "$test_dir/args"
-grep -qF 'model=claude-sonnet-5-5 effort=medium mode=edit' "$test_dir/err"
+grep -qF 'model=claude-sonnet-5-6 effort=medium mode=edit' "$test_dir/err"
 rm -f "$CAPTURE_PROBE_ARGS"
 FAKE_RESULT="$test_dir/haiku.json" "$test_dir/bin/haiku-task" \
   "$test_dir/work dir" "$test_dir/brief" >"$test_dir/out" 2>"$test_dir/err"
@@ -395,11 +395,11 @@ expect_bad_result() {
 printf '%s\n' 'broken JSON' >"$test_dir/bad.json"
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result)
 grep -qF 'malformed or incomplete JSON' "$test_dir/err"
-printf '%s\n' '{"type":"result","subtype":"error","is_error":true,"modelUsage":{"claude-opus-5-5":{}},"result":"error"}' >"$test_dir/bad.json"
+printf '%s\n' '{"type":"result","subtype":"error","is_error":true,"modelUsage":{"claude-opus-5-6":{}},"result":"error"}' >"$test_dir/bad.json"
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result)
 grep -qF '"subtype":"error"' "$test_dir/err"
 grep -qF '"is_error":true' "$test_dir/err"
-printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[{"tool":"Write"}],"modelUsage":{"claude-opus-5-5":{}},"result":"partial"}' >"$test_dir/bad.json"
+printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[{"tool":"Write"}],"modelUsage":{"claude-opus-5-6":{}},"result":"partial"}' >"$test_dir/bad.json"
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result)
 grep -qF '"denial_count":1' "$test_dir/err"
 printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"modelUsage":{"claude-fable-5-2":{}},"result":"wrong model"}' >"$test_dir/bad.json"
@@ -413,18 +413,21 @@ printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"result":"n
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result)
 cat "$test_dir/opus.json" "$test_dir/opus.json" >"$test_dir/bad.json"
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result)
-printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-opus-5-5":{},"claude-fable-5-2":{}},"result":"mixed models"}' >"$test_dir/bad.json"
+printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-opus-5-6":{},"claude-fable-5-2":{}},"result":"mixed models"}' >"$test_dir/bad.json"
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result)
 
-printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-sonnet-5":{}},"result":"older Sonnet"}' >"$test_dir/bad.json"
-(FAKE_RESULT="$test_dir/bad.json" expect_bad_result sonnet-task)
-grep -qF '"modelUsage_keys":["claude-sonnet-5"]' "$test_dir/err"
-if grep -qF 'older Sonnet' "$test_dir/err"; then
-  printf '%s\n' 'Unvalidated Sonnet result text leaked into diagnostics.' >&2
-  exit 1
-fi
+for older_sonnet in claude-sonnet-5 claude-sonnet-5-5; do
+  printf '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"%s":{}},"result":"older Sonnet"}\n' \
+    "$older_sonnet" >"$test_dir/bad.json"
+  (FAKE_RESULT="$test_dir/bad.json" expect_bad_result sonnet-task)
+  grep -qF "\"modelUsage_keys\":[\"$older_sonnet\"]" "$test_dir/err"
+  if grep -qF 'older Sonnet' "$test_dir/err"; then
+    printf '%s\n' 'Unvalidated Sonnet result text leaked into diagnostics.' >&2
+    exit 1
+  fi
+done
 (FAKE_RESULT="$test_dir/opus.json" expect_bad_result sonnet-task)
-grep -qF '"modelUsage_keys":["claude-opus-5-5"]' "$test_dir/err"
+grep -qF '"modelUsage_keys":["claude-opus-5-6"]' "$test_dir/err"
 
 # Advisor usage is accepted only when --advisor was requested, and only Fable.
 (FAKE_RESULT="$test_dir/advisor.json" expect_bad_result haiku-task)
@@ -432,9 +435,9 @@ grep -qF '"modelUsage_keys":["claude-fable-5-2","claude-haiku-5-5"]' "$test_dir/
 grep -qF 'advisor=off' "$test_dir/err"
 (FAKE_RESULT="$test_dir/fable.json" expect_bad_result haiku-task --advisor)
 grep -qF '"modelUsage_keys":["claude-fable-5-2"]' "$test_dir/err"
-printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-haiku-5-5":{},"claude-sonnet-5-5":{}},"result":"wrong advisor"}' >"$test_dir/bad.json"
+printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission_denials":[],"modelUsage":{"claude-haiku-5-5":{},"claude-sonnet-5-6":{}},"result":"wrong advisor"}' >"$test_dir/bad.json"
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result haiku-task --advisor)
-grep -qF '"modelUsage_keys":["claude-haiku-5-5","claude-sonnet-5-5"]' "$test_dir/err"
+grep -qF '"modelUsage_keys":["claude-haiku-5-5","claude-sonnet-5-6"]' "$test_dir/err"
 if grep -qF 'wrong advisor' "$test_dir/err"; then
   printf '%s\n' 'Unvalidated advisor result text leaked into diagnostics.' >&2
   exit 1
@@ -443,7 +446,7 @@ printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"permission
 (FAKE_RESULT="$test_dir/bad.json" expect_bad_result haiku-task --advisor)
 grep -qF '"modelUsage_keys":["claude-fable-5-1","claude-haiku-5-5"]' "$test_dir/err"
 (FAKE_RESULT="$test_dir/opus.json" expect_bad_result haiku-task)
-grep -qF '"modelUsage_keys":["claude-opus-5-5"]' "$test_dir/err"
+grep -qF '"modelUsage_keys":["claude-opus-5-6"]' "$test_dir/err"
 
 rm -f "$CAPTURE_ARGS"
 provider_status=0

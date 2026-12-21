@@ -1,8 +1,8 @@
 ---
 name: sonnet-worker
-description: Pinned Sonnet 5.5 worker at medium effort for mechanical, clearly specified edits and batches with named files and a decisive check, such as renames, formatting, mirrored test cases, and documentation updates from a given specification. Not for behavioral design, security, or ambiguous scope.
+description: Pinned Sonnet 5.6 worker at medium effort for mechanical, clearly specified edits and batches with named files and a decisive check, such as renames, formatting, mirrored test cases, and documentation updates from a given specification. Not for behavioral design, security, or ambiguous scope.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 ---
 

@@ -84,12 +84,12 @@ Add repository-specific rules under `## This repo` in the destination root
 
 ## Defaults
 
-Claude-led work is the default: start Claude Code on Opus 5.5 at high effort
-with the installed Fable advisor, and use `sol-review` or `astra-review` for
-reviews:
+Claude-led work is the default: start Claude Code 2.1.354 or newer on
+Opus 5.6 at high effort with the installed Fable advisor, and use `sol-review`
+or `astra-review` for reviews:
 
 ```sh
-claude --model claude-opus-5-5 --effort high
+claude --model claude-opus-5-6 --effort high
 ```
 
 For Codex-led orchestration, use Astra as the entry owner after verifying access:
@@ -119,8 +119,8 @@ entry owner.
 
 The installer sets `advisorModel` to `claude-fable-5-2` in
 `~/.claude/settings.json` and replaces a bare `model` alias (`opus`, `sonnet`,
-`haiku`, or `fable`) or the superseded `claude-fable-5-1` with its exact
-current ID; see
+`haiku`, or `fable`) or a superseded `claude-opus-5-5`, `claude-sonnet-5-5`, or
+`claude-fable-5-1` with its exact current ID; see
 [claude-native.md](claude-native.md). It keeps other keys, the file mode, and a
 symlinked file, and backs up a file it changes. Before any write, settings
 that are not one JSON object return 65, missing `jq` returns 69, and an

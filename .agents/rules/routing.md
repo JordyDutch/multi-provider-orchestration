@@ -35,9 +35,9 @@ to save Claude tokens; Codex models review Claude work.
 
 | Role | Model | Starting effort | Use |
 | --- | --- | --- | --- |
-| Claude owner | Opus 5.5 (`claude-opus-5-5`) | `high` | Default Claude-led owner: planning, implementation, frontend/UX, integration; Fable advisor on |
+| Claude owner | Opus 5.6 (`claude-opus-5-6`) | `high` | Default Claude-led owner: planning, implementation, frontend/UX, integration; Fable advisor on |
 | Claude hard-problem specialist | Fable 5.2 (`claude-fable-5-2`) | `high` | On request, hard diagnosis, architecture, complex scopes, cross-cutting reviews of Codex work; [fable.md](fable.md) |
-| Claude efficient | Sonnet 5.5 (`claude-sonnet-5-5`) | `low` | Mechanical edits via `sonnet-task` or the medium-pinned `sonnet-worker`; medium for batches |
+| Claude efficient | Sonnet 5.6 (`claude-sonnet-5-6`) | `low` | Mechanical edits via `sonnet-task` or the medium-pinned `sonnet-worker`; medium for batches |
 | Claude fast | Haiku 5.5 (`claude-haiku-5-5`) | `low` | Read-only search and extraction via `haiku-scout` or `haiku-task`; no tallies |
 | Codex owner | GPT-6.3 Astra (`gpt-6.3-astra`) | `high` | Codex-led planning and integration; critical reviews of Claude work |
 | Codex implementation specialist | GPT-6.2 Sol (`gpt-6.2-sol`) | `high` | Reviews Claude work via `sol-review`; scoped implementation |

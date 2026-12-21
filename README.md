@@ -22,7 +22,7 @@ for people who clone the repository before installing it.
 | `.claude/agents/` | Pinned Claude subagent types (`haiku-scout`, `sonnet-worker`, `opus-worker`, `fable-specialist`), installed to `~/.claude/agents/`. |
 | `scripts/install-global.sh` | Idempotent installer for Codex, Claude, and the review and task helpers. |
 | `scripts/refresh-global-setup.sh` | Safe once-per-day fast-forward, test, and reinstall refresh. |
-| `scripts/claude-review.sh` | Focused read-only Opus 5.5 or Fable 5.2 review hand-off. |
+| `scripts/claude-review.sh` | Focused read-only Opus 5.6 or Fable 5.2 review hand-off. |
 | `scripts/claude-task.sh` | Scoped Claude execution, installed as `opus-task`, `fable-task`, `sonnet-task`, and `haiku-task`. |
 | `scripts/sol-review.sh` | Shared read-only Codex helper, installed as `sol-review` and `astra-review`. |
 | `scripts/test.sh` | Isolated portability, installer, and dispatch regression tests. |
@@ -59,6 +59,10 @@ renaming a shell script into `commands/` does not register a prompt command.
 
 ## Install globally
 
+The installer pins Opus 5.6 and Sonnet 5.6, which require Claude Code 2.1.354 or
+newer. It does not check the CLI version, so run `claude update` first if yours
+is older:
+
 ```sh
 git clone https://github.com/JordyDutch/multi-provider-orchestration
 cd multi-provider-orchestration
@@ -78,8 +82,8 @@ The installer:
   `@~/.codex/AGENTS.md` import;
 - pins `"advisorModel": "claude-fable-5-2"` in `~/.claude/settings.json` and
   replaces a bare `model` alias (`opus`, `sonnet`, `haiku`, or `fable`) or the
-  superseded `claude-fable-5-1` with its exact current ID, keeping every other
-  setting, the file mode, and a symlinked
+  superseded `claude-opus-5-5`, `claude-sonnet-5-5`, or `claude-fable-5-1` with
+  its exact current ID, keeping every other setting, the file mode, and a symlinked
   file; before any write, settings that are not one JSON object return 65,
   missing `jq` returns 69, and an unpinned read-only file or directory returns 73;
 - writes the Claude files under `CLAUDE_CONFIG_DIR` instead of `~/.claude`
@@ -133,7 +137,7 @@ missing, or failing checkouts stop safely without overwriting user work.
 
 ## Model and reasoning routes
 
-Opus 5.5 (`claude-opus-5-5`) at `high` owns Claude-led sessions with the Fable
+Opus 5.6 (`claude-opus-5-6`) at `high` owns Claude-led sessions with the Fable
 advisor. Fable 5.2 (`claude-fable-5-2`) handles requested work, hard
 diagnosis, architecture, and complex scopes. The owner delegates by strength to
 save Claude tokens: Haiku search, Sonnet or Luna mechanical work, Sol bounded
@@ -200,8 +204,8 @@ read-only; use `workspace-write` only for already-authorized local edits in
 isolated or non-overlapping paths. Capture the first run's exit status, result,
 and runtime model/effort. A model name in the brief alone does not route it.
 
-For Claude assignments, the task helpers pin Opus 5.5 or Fable 5.2 at `high`
-effort, Sonnet 5.5 (`claude-sonnet-5-5`) at `low` for mechanical work
+For Claude assignments, the task helpers pin Opus 5.6 or Fable 5.2 at `high`
+effort, Sonnet 5.6 (`claude-sonnet-5-6`) at `low` for mechanical work
 (`medium` for batches), or Haiku 5.5 (`claude-haiku-5-5`) at `low` for
 read-only search and extraction, and use the existing Claude subscription login.
 Add `--advisor` to let the worker consult the pinned Fable 5.2 advisor. The
@@ -239,8 +243,8 @@ Constraints: preserve unrelated files and the existing response shape.
 Return: changed files, checks actually performed, blockers, decisions for Astra.
 ```
 
-Sonnet 5.5 requires Claude Code 2.1.284 or newer, Haiku 5.5 requires 2.1.293
-or newer, and Fable 5.2 (task helper, subagent, and advisor) requires 2.1.321
+Opus 5.6 and Sonnet 5.6 require Claude Code 2.1.354 or newer, Haiku 5.5 requires
+2.1.293 or newer, and Fable 5.2 (task helper, subagent, and advisor) requires 2.1.321
 or newer; see the
 [Claude model configuration](https://code.claude.com/docs/en/model-config).
 Run `claude update` if your CLI is older. Haiku handles read-only search and
@@ -267,8 +271,8 @@ installer adds four pinned agent types to `~/.claude/agents/`:
 | Agent type | Pinned model and effort | Use |
 | --- | --- | --- |
 | `haiku-scout` | `claude-haiku-5-5`, low | Read-only search, inventory, extraction |
-| `sonnet-worker` | `claude-sonnet-5-5`, medium | Mechanical edits and batches |
-| `opus-worker` | `claude-opus-5-5`, high | Scoped behavioral code, tests, frontend/UX |
+| `sonnet-worker` | `claude-sonnet-5-6`, medium | Mechanical edits and batches |
+| `opus-worker` | `claude-opus-5-6`, high | Scoped behavioral code, tests, frontend/UX |
 | `fable-specialist` | `claude-fable-5-2`, high | Architecture input, hard diagnosis, long complex scopes |
 
 Claude Code reloads changed definitions, but a session that started before
@@ -288,7 +292,7 @@ consult a stronger model at decision points. The installer pins Fable 5.2 in
 ```
 
 Fable 5.2 can advise every Claude main model, and subagents inherit it. An Opus
-5.5 or Sonnet 5.5 entry session plus the Fable advisor keeps routine turns on
+5.6 or Sonnet 5.6 entry session plus the Fable advisor keeps routine turns on
 the cheaper model. Each advisor call reads the caller's full context at Fable
 rates. The [Claude-native guide](.agents/rules/claude-native.md) covers
 resolution order, pairing limits, variables that disable the advisor, and
@@ -343,12 +347,13 @@ installer never rewrites arbitrary repositories.
 
 ## Focused reviews
 
-`claude-review` pins `claude-opus-5-5` at `high` effort. Older Opus IDs and
+`claude-review` pins `claude-opus-5-6` at `high` effort. Older Opus IDs and
 unpinned aliases are rejected. `fable-review` keeps `claude-fable-5-2` at `xhigh`.
-The exact Opus ID follows [Anthropic's migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide).
-Opus 5.5 requires Claude Code 2.1.280 or newer and Fable 5.2 requires 2.1.321
+The exact Opus ID follows [Anthropic's migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide).
+Opus 5.6 requires Claude Code 2.1.354 or newer and Fable 5.2 requires 2.1.321
 or newer. Run `claude update` before using
-the helper if your CLI is older.
+the helper if your CLI is older. Opus 5.6 also needs 30-day data retention, which
+Opus 5.5 did not.
 
 A normal review fails closed only when its selected scope has no tracked or
 untracked changes:

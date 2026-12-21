@@ -46,13 +46,13 @@ grep -qF 'earlier higher-level instruction explicitly states' \
   "$repo_dir/AGENTS.md"
 grep -qF 'read `.agents/AGENTS.md`' "$repo_dir/AGENTS.md"
 grep -qF "MPO_SHARED_BASELINE_V1" "$repo_dir/.agents/AGENTS.md"
-grep -qF 'Pin exact Claude IDs: `claude-opus-5-5`' "$repo_dir/.agents/AGENTS.md"
+grep -qF 'Pin exact Claude IDs: `claude-opus-5-6`' "$repo_dir/.agents/AGENTS.md"
 grep -qF '`claude-fable-5-2`' "$repo_dir/.agents/AGENTS.md"
 grep -qF '`claude-haiku-5-5`' "$repo_dir/.agents/AGENTS.md"
 grep -qF 'rules/claude-native.md' "$repo_dir/.agents/AGENTS.md"
-grep -qF 'Claude first: Opus 5.5 (`claude-opus-5-5`, high) owns Claude-led sessions' \
+grep -qF 'Claude first: Opus 5.6 (`claude-opus-5-6`, high) owns Claude-led sessions' \
   "$repo_dir/.agents/AGENTS.md"
-grep -qF '(`claude-opus-5-5`, high) owns Claude-led sessions' \
+grep -qF '(`claude-opus-5-6`, high) owns Claude-led sessions' \
   "$repo_dir/.agents/AGENTS.md"
 grep -qF 'To save Claude tokens, delegate by strength' \
   "$repo_dir/.agents/AGENTS.md"
@@ -110,7 +110,7 @@ grep -qxF 'model = "gpt-6.3-astra"' "$repo_dir/.agents/rules/setup.md"
 grep -qF '`astra-review` pins `gpt-6.3-astra`' "$repo_dir/.agents/rules/reviews.md"
 grep -qF '| Codex implementation specialist | GPT-6.2 Sol (`gpt-6.2-sol`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
-grep -qF '| Claude owner | Opus 5.5 (`claude-opus-5-5`) | `high` |' \
+grep -qF '| Claude owner | Opus 5.6 (`claude-opus-5-6`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF '| Claude hard-problem specialist | Fable 5.2 (`claude-fable-5-2`) | `high` |' \
   "$repo_dir/.agents/rules/routing.md"
@@ -137,7 +137,7 @@ awk '/^```sh$/ { in_shell = 1; next } /^```$/ { in_shell = 0 } in_shell' \
   "$repo_dir/.agents/rules/terra.md" >"$test_home/terra-launch.sh"
 sh -n "$test_home/terra-launch.sh"
 grep -qF '(.agents/rules/terra.md)' "$repo_dir/README.md"
-grep -qF '| Claude efficient | Sonnet 5.5 (`claude-sonnet-5-5`) | `low` |' \
+grep -qF '| Claude efficient | Sonnet 5.6 (`claude-sonnet-5-6`) | `low` |' \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF '| Claude fast | Haiku 5.5 (`claude-haiku-5-5`) | `low` |' \
   "$repo_dir/.agents/rules/routing.md"
@@ -175,8 +175,8 @@ for claude_agent in "$@"; do
   agent_name="$(basename "$claude_agent" .md)"
   case "$agent_name" in
     haiku-scout) agent_model=claude-haiku-5-5 agent_effort=low agent_tools='Read, Grep, Glob' ;;
-    sonnet-worker) agent_model=claude-sonnet-5-5 agent_effort=medium agent_tools="$worker_tools" ;;
-    opus-worker) agent_model=claude-opus-5-5 agent_effort=high agent_tools="$worker_tools" ;;
+    sonnet-worker) agent_model=claude-sonnet-5-6 agent_effort=medium agent_tools="$worker_tools" ;;
+    opus-worker) agent_model=claude-opus-5-6 agent_effort=high agent_tools="$worker_tools" ;;
     fable-specialist) agent_model=claude-fable-5-2 agent_effort=high agent_tools="$worker_tools" ;;
     *) printf 'Unexpected Claude agent definition: %s\n' "$claude_agent" >&2; exit 1 ;;
   esac
@@ -358,7 +358,7 @@ set -- "$test_home/.claude/settings.json.backup."*
 test "$#" -eq 1
 jq -e '.advisorModel == "fable" and .model == "opus"' "$1" >/dev/null
 jq -e '. == {
-  model: "claude-opus-5-5",
+  model: "claude-opus-5-6",
   advisorModel: "claude-fable-5-2",
   permissions: {allow: ["Bash(ls)"]}
 }' "$test_home/.claude/settings.json" >/dev/null
@@ -417,17 +417,20 @@ ln -s ../dotfiles/settings.json "$linked_home/.claude/settings.json"
 HOME="$linked_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
 test -L "$linked_home/.claude/settings.json"
 test "$(readlink "$linked_home/.claude/settings.json")" = ../dotfiles/settings.json
-jq -e '. == {theme: "dark", model: "claude-sonnet-5-5", advisorModel: "claude-fable-5-2"}' \
+jq -e '. == {theme: "dark", model: "claude-sonnet-5-6", advisorModel: "claude-fable-5-2"}' \
   "$linked_home/dotfiles/settings.json" >/dev/null
 set -- "$linked_home/dotfiles/.settings.json."*
 test ! -e "$1"
 
-# Each bare alias maps to its exact ID; the superseded Fable pin moves forward.
-for model_pin in haiku:claude-haiku-5-5 fable:claude-fable-5-2 \
-  claude-fable-5-1:claude-fable-5-2; do
+# Each bare alias maps to its exact ID; superseded exact pins move forward.
+for model_pin in opus:claude-opus-5-6 haiku:claude-haiku-5-5 \
+  fable:claude-fable-5-2 claude-opus-5-5:claude-opus-5-6 \
+  claude-sonnet-5-5:claude-sonnet-5-6 claude-fable-5-1:claude-fable-5-2; do
   alias_home="$test_home/alias-home-${model_pin%%:*}"
   mkdir -p "$alias_home/.claude"
-  printf '{"model":"%s"}\n' "${model_pin%%:*}" >"$alias_home/.claude/settings.json"
+  # A current advisor pin leaves the model as the only reason to rewrite.
+  printf '{"model":"%s","advisorModel":"claude-fable-5-2"}\n' "${model_pin%%:*}" \
+    >"$alias_home/.claude/settings.json"
   HOME="$alias_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
   jq -e --arg model "${model_pin#*:}" \
     '. == {model: $model, advisorModel: "claude-fable-5-2"}' \
@@ -793,7 +796,7 @@ PATH="$fake_bin:/usr/bin:/bin" \
   CAPTURE_STDIN="$test_home/opus.stdin" \
   "$fake_bin/claude-review" "Review only." >/dev/null
 
-grep -qxF "claude-opus-5-5" "$test_home/opus.args"
+grep -qxF "claude-opus-5-6" "$test_home/opus.args"
 grep -qxF "high" "$test_home/opus.args"
 grep -qF "smallest additional repository context needed" \
   "$test_home/opus.stdin"
@@ -854,13 +857,14 @@ expect_bad_review_result() {
   rm -rf "$retained_dir"
 }
 
-jq -n '{type:"result",subtype:"success",is_error:false,permission_denials:[],modelUsage:{"claude-opus-5-5":{}},result:"UNVALIDATED_RESULT"}' >"$test_home/base-result.json"
+jq -n '{type:"result",subtype:"success",is_error:false,permission_denials:[],modelUsage:{"claude-opus-5-6":{}},result:"UNVALIDATED_RESULT"}' >"$test_home/base-result.json"
 for invalid_result in \
   '.subtype="error" | .is_error=true' \
   '.permission_denials=[{tool:"Write"}]' \
   '.modelUsage={"claude-opus-5":{}}' \
+  '.modelUsage={"claude-opus-5-5":{}}' \
   '.modelUsage={"claude-fable-5-2":{}}' \
-  '.modelUsage={"claude-opus-5-5":{},"claude-fable-5-2":{}}' \
+  '.modelUsage={"claude-opus-5-6":{},"claude-fable-5-2":{}}' \
   'del(.modelUsage)' \
   '.result=""'; do
   jq "$invalid_result" "$test_home/base-result.json" >"$test_home/bad-result.json"
@@ -1027,7 +1031,8 @@ if grep -qF "diff --git" "$test_home/audit.stdin"; then
   exit 1
 fi
 
-for rejected_opus_model in claude-opus-4-8 claude-opus-5 opus claude-opus-5-5-latest; do
+for rejected_opus_model in claude-opus-4-8 claude-opus-5 claude-opus-5-5 opus \
+  claude-opus-5-6-latest; do
   if PATH="$fake_bin:/usr/bin:/bin" \
     HOME="$test_home" \
     CLAUDE_REVIEW_MODEL="$rejected_opus_model" \
@@ -1042,7 +1047,7 @@ for rejected_opus_model in claude-opus-4-8 claude-opus-5 opus claude-opus-5-5-la
     test "$?" -eq 64
   fi
 
-  grep -qF "model must be pinned to claude-opus-5-5 or claude-fable-5-2" \
+  grep -qF "model must be pinned to claude-opus-5-6 or claude-fable-5-2" \
     "$test_home/old-opus.stderr"
   test ! -e "$test_home/old-opus.args"
 done
@@ -1063,7 +1068,7 @@ for rejected_fable_model in claude-fable-5 claude-fable-5-1; do
     test "$?" -eq 64
   fi
 
-  grep -qF "model must be pinned to claude-opus-5-5 or claude-fable-5-2" \
+  grep -qF "model must be pinned to claude-opus-5-6 or claude-fable-5-2" \
     "$test_home/old-fable.stderr"
   test ! -e "$test_home/old-fable.args"
 done
@@ -1080,7 +1085,7 @@ if PATH="$fake_bin:/usr/bin:/bin" \
   exit 1
 fi
 
-grep -qF "model must be pinned to claude-opus-5-5 or claude-fable-5-2" \
+grep -qF "model must be pinned to claude-opus-5-6 or claude-fable-5-2" \
   "$test_home/fable-alias.stderr"
 test ! -e "$test_home/fable-alias.args"
 

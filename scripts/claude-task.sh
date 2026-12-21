@@ -9,9 +9,9 @@ fail() {
 
 effort=high
 case "$(basename -- "$0")" in
-  claude-task.sh|opus-task) model=claude-opus-5-5 ;;
+  claude-task.sh|opus-task) model=claude-opus-5-6 ;;
   fable-task) model=claude-fable-5-2 ;;
-  sonnet-task) model=claude-sonnet-5-5; effort=low ;;
+  sonnet-task) model=claude-sonnet-5-6; effort=low ;;
   haiku-task) model=claude-haiku-5-5; effort=low ;;
   *) fail 'unknown entry point; use opus-task, fable-task, sonnet-task, or haiku-task.' ;;
 esac

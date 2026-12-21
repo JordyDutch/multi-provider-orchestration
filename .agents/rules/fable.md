@@ -3,11 +3,11 @@
 Use Fable 5.2 (`claude-fable-5-2`) where its strengths decide the result:
 planning and orchestrating other models, long unattended scopes, loosely
 defined problems across repositories, hard diagnosis, conflicting evidence, and
-cross-cutting review. Keep everyday coding with Opus 5.5 and mechanical work
+cross-cutting review. Keep everyday coding with Opus 5.6 and mechanical work
 with the efficient tiers under [routing.md](routing.md).
 
 Use it on request or for those scopes as a specialist, reviewer, or owner of
-a fresh Fable session; Opus 5.5 owns Claude-led sessions by default. Launch
+a fresh Fable session; Opus 5.6 owns Claude-led sessions by default. Launch
 it with [delegation.md](delegation.md) and pin it with
 [claude-native.md](claude-native.md). A hand-off never transfers ownership.
 
@@ -61,19 +61,24 @@ Fable 5.2 applies instructions as written, including stale ones.
 - Safety classifiers can decline benign security or life-sciences content. If a
   Fable task or review is declined, report it and retry that scope once on
   Opus 5.5 at xhigh, only when Opus has not already failed that scope and is
-  adequate for its risk. Opus 5.5 runs its own classifiers; if the retry is
-  also declined, stop and report the scope as blocked. A run that reports
+  adequate for its risk. Opus 5.6 declines more biology, cryptanalysis, and
+  LLM development requests than 5.5. The helpers pin 5.6, so start a fresh
+  `claude --model claude-opus-5-5 --effort xhigh` session and report the older
+  model. Opus 5.5 runs its own classifiers; if the retry is also declined, stop
+  and report the scope as blocked. A run that reports
   another model follows [routing.md](routing.md): report it and retain the
   scope. Do not rephrase to pass the classifier, and keep the opposite-provider
   review that [reviews.md](reviews.md) requires.
 - Advisor pairing and the pins that move together are in
   [claude-native.md](claude-native.md).
-- Do not move a running conversation back to Fable 5.1 or to Opus; the earlier
-  reasoning is not carried over. Start a fresh session with a compact brief.
-- Fable needs 30-day data retention and can bill to usage credits. If the
-  signed-in account cannot run it, report that; never substitute silently.
-  Helpers honor `CLAUDE_CONFIG_DIR`, so another signed-in Claude profile can
-  serve Fable.
+- Do not move a running conversation to Fable 5.1 or Opus 5.5; the earlier
+  reasoning is not carried over. Opus 5.6 does read Fable 5.2 reasoning, but no
+  other model reads Opus 5.6 reasoning, so a move back to Fable loses it. Start
+  a fresh session with a compact brief instead.
+- Fable and Opus 5.6 need 30-day data retention, and Fable can bill to usage
+  credits. If the signed-in account cannot run it, report that; never
+  substitute silently. Helpers honor `CLAUDE_CONFIG_DIR`, so another signed-in
+  Claude profile can serve Fable.
 
 ## Mythos 5.2
 
