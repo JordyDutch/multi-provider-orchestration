@@ -82,7 +82,7 @@ explicit working directory and brief file:
 opus-task /path/to/worktree /path/to/brief.md
 fable-task --effort high /path/to/worktree /path/to/brief.md
 sonnet-task --effort medium /path/to/worktree /path/to/brief.md
-haiku-task --advisor /path/to/worktree /path/to/brief.md
+haiku-task /path/to/worktree /path/to/brief.md
 opus-task --edit /path/to/worktree /path/to/brief.md
 ```
 
@@ -95,12 +95,10 @@ Use a narrow working directory containing only the relevant repository context;
 named paths in the brief are instructions, not a file-level sandbox.
 
 The helpers pin `claude-opus-5-6`/high, `claude-fable-5-2`/high,
-`claude-sonnet-5-6`/low (medium for batches), or `claude-haiku-5-5`/low.
-`--advisor` attaches the pinned Fable 5.2 advisor; see
-[claude-native.md](claude-native.md). They expose file reading/searching, plus
-Edit/Write only in edit mode. Restricted mode confines file tools to the
-working directory and exposes no shell, MCP, or nested-agent tools; tests, Git,
-and other commands stay with the entry owner.
+`claude-sonnet-5-6`/low (medium for batches), or `claude-haiku-5-5`/low. They
+expose file reading/searching, plus Edit/Write only in edit mode. Restricted
+mode confines file tools to the working directory and exposes no shell, MCP, or
+nested-agent tools; tests, Git, and other commands stay with the entry owner.
 
 Helpers reject unsupported CLI capabilities, failed authentication, invalid
 briefs, provider errors, permission denials, and mismatched runtime model

@@ -80,12 +80,13 @@ The installer:
   `refresh-global-setup` under `~/.local/bin`;
 - preserves existing `~/.claude/CLAUDE.md` content and adds exactly one
   `@~/.codex/AGENTS.md` import;
-- pins `"advisorModel": "claude-fable-5-2"` in `~/.claude/settings.json` and
-  replaces a bare `model` alias (`opus`, `sonnet`, `haiku`, or `fable`) or the
-  superseded `claude-opus-5-5`, `claude-sonnet-5-5`, or `claude-fable-5-1` with
-  its exact current ID, keeping every other setting, the file mode, and a symlinked
-  file; before any write, settings that are not one JSON object return 65,
-  missing `jq` returns 69, and an unpinned read-only file or directory returns 73;
+- in an existing `~/.claude/settings.json`, removes an `advisorModel` that an
+  earlier install pinned and replaces a bare `model` alias (`opus`, `sonnet`,
+  `haiku`, or `fable`) or the superseded `claude-opus-5-5`,
+  `claude-sonnet-5-5`, or `claude-fable-5-1` with its exact current ID, keeping
+  every other setting, the file mode, and a symlinked file; before any write,
+  settings that are not one JSON object return 65, missing `jq` returns 69, and
+  an unpinned read-only file or directory returns 73;
 - writes the Claude files under `CLAUDE_CONFIG_DIR` instead of `~/.claude`
   when that variable is set, and stops before any write if it is not an
   absolute path;
@@ -137,17 +138,17 @@ missing, or failing checkouts stop safely without overwriting user work.
 
 ## Model and reasoning routes
 
-Opus 5.6 (`claude-opus-5-6`) at `high` owns Claude-led sessions with the Fable
-advisor. Fable 5.2 (`claude-fable-5-2`) handles requested work, hard
-diagnosis, architecture, and complex scopes. The owner delegates by strength to
-save Claude tokens: Haiku search, Sonnet or Luna mechanical work, Sol bounded
+Opus 5.6 (`claude-opus-5-6`) at `high` owns Claude-led sessions. Fable 5.2
+(`claude-fable-5-2`) handles requested work, hard decisions and diagnosis,
+architecture, and complex scopes. The owner delegates by strength to save
+Claude tokens: Haiku search, Sonnet or Luna mechanical work, Sol bounded
 implementation, Terra writing and visual QA. Sol and Astra review Claude work.
 In Codex-led sessions, Astra owns orchestration and assigns work to Sol, Luna,
 Terra, Haiku, Sonnet, Opus, and Fable, keeping the plan, integration, and final
-judgement. The
-canonical [model routing guide](.agents/rules/routing.md) contains model IDs, roles,
-effort levels, escalation, access checks, and live sources. The baseline keeps
-only the defaults needed for small tasks that do not load a playbook.
+judgement. The canonical [model routing guide](.agents/rules/routing.md)
+contains model IDs, roles, effort levels, escalation, access checks, and live
+sources. The baseline keeps only the defaults needed for small tasks that do
+not load a playbook.
 
 Codex routing uses GPT-6.3 Astra (`gpt-6.3-astra`), GPT-6.2 Sol (`gpt-6.2-sol`),
 Luna, and Terra. Sol handles everyday and complex implementation at `high` and
@@ -208,16 +209,14 @@ For Claude assignments, the task helpers pin Opus 5.6 or Fable 5.2 at `high`
 effort, Sonnet 5.6 (`claude-sonnet-5-6`) at `low` for mechanical work
 (`medium` for batches), or Haiku 5.5 (`claude-haiku-5-5`) at `low` for
 read-only search and extraction, and use the existing Claude subscription login.
-Add `--advisor` to let the worker consult the pinned Fable 5.2 advisor. The
-helper first confirms locally, under the same restricted and managed settings,
-that Fable 5.2 is available, and stops before inference otherwise:
+Use `fable-task` for a decision that needs a stronger model; the former
+`--advisor` option was removed:
 
 ```sh
 opus-task /path/to/worktree /path/to/brief.md
 fable-task --effort high /path/to/worktree /path/to/brief.md
 sonnet-task --effort medium /path/to/worktree /path/to/brief.md
 haiku-task /path/to/worktree /path/to/brief.md
-haiku-task --advisor /path/to/worktree /path/to/brief.md
 opus-task --edit /path/to/worktree /path/to/brief.md
 ```
 
@@ -244,7 +243,7 @@ Return: changed files, checks actually performed, blockers, decisions for Astra.
 ```
 
 Opus 5.6 and Sonnet 5.6 require Claude Code 2.1.354 or newer, Haiku 5.5 requires
-2.1.293 or newer, and Fable 5.2 (task helper, subagent, and advisor) requires 2.1.321
+2.1.293 or newer, and Fable 5.2 (task helper and subagent) requires 2.1.321
 or newer; see the
 [Claude model configuration](https://code.claude.com/docs/en/model-config).
 Run `claude update` if your CLI is older. Haiku handles read-only search and
@@ -261,7 +260,7 @@ run retains a private result file for diagnosis; an editing task can leave
 partial changes to inspect. Independent review remains
 separate and follows the implementation author and risk.
 
-### Claude-native workers and advisor
+### Claude-native workers
 
 Claude Code runs native subagents and workflow agents on the session's main
 model unless a model is chosen for each one, and forks always reuse it. An
@@ -279,24 +278,19 @@ Claude Code reloads changed definitions, but a session that started before
 `~/.claude/agents/` existed needs a restart. Spawn them by agent type without a
 `model` override; the Agent tool's `model` parameter accepts only aliases. In
 workflow scripts, pass an exact model ID and effort to every `agent()` call.
-For work the routing guide or the user assigns to Fable, hand off to
-`fable-specialist` or `fable-task`, or start a fresh Fable 5.2 session. The [Fable guide](.agents/rules/fable.md)
-covers its effort levels, brief style, orchestration behavior, and limits.
+For scopes the routing guide or the user assigns to Fable, hand off to
+`fable-specialist` or `fable-task`; the caller stays the owner. When the user
+wants Fable to own the work, start a fresh Fable 5.2 session. The
+[Fable guide](.agents/rules/fable.md) covers its effort levels, brief style,
+orchestration behavior, and limits.
 
-The [advisor](https://code.claude.com/docs/en/advisor) lets the working model
-consult a stronger model at decision points. The installer pins Fable 5.2 in
-`~/.claude/settings.json` and restores it whenever the installer runs again:
-
-```json
-{ "advisorModel": "claude-fable-5-2" }
-```
-
-Fable 5.2 can advise every Claude main model, and subagents inherit it. An Opus
-5.6 or Sonnet 5.6 entry session plus the Fable advisor keeps routine turns on
-the cheaper model. Each advisor call reads the caller's full context at Fable
-rates. The [Claude-native guide](.agents/rules/claude-native.md) covers
-resolution order, pairing limits, variables that disable the advisor, and
-runtime verification.
+An Opus-led session hands decisions that need a stronger model to
+`fable-specialist` with a compact brief. This replaces the Claude Code
+[advisor](https://code.claude.com/docs/en/advisor), which Anthropic turns off on
+January 5, 2027 for subscriptions and Console accounts. The installer removes
+the `advisorModel` pin that earlier versions wrote and leaves any other value
+alone. The [Claude-native guide](.agents/rules/claude-native.md) covers when to
+consult Fable, model resolution order, and runtime verification.
 
 ## Task completion
 

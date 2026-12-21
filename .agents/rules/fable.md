@@ -69,8 +69,6 @@ Fable 5.2 applies instructions as written, including stale ones.
   another model follows [routing.md](routing.md): report it and retain the
   scope. Do not rephrase to pass the classifier, and keep the opposite-provider
   review that [reviews.md](reviews.md) requires.
-- Advisor pairing and the pins that move together are in
-  [claude-native.md](claude-native.md).
 - Do not move a running conversation to Fable 5.1 or Opus 5.5; the earlier
   reasoning is not carried over. Opus 5.6 does read Fable 5.2 reasoning, but no
   other model reads Opus 5.6 reasoning, so a move back to Fable loses it. Start
@@ -84,9 +82,7 @@ Fable 5.2 applies instructions as written, including stale ones.
 
 Claude Mythos 5.2 (`claude-mythos-5-2`) is Fable 5.2 for organizations
 verified by Anthropic, with the same specifications and pricing. Use it only on
-request with an account that has access; every Fable rule here applies. On the
-API a Fable or Mythos 5.2 executor accepts either one as advisor; Claude Code
-documents Fable 5.2 as the advisor for Fable 5.2. See the
+request with an account that has access; every Fable rule here applies. See the
 [Mythos 5.2 overview](https://platform.claude.com/docs/en/models/mythos-5-2/overview).
 
 ## Official guidance
@@ -95,7 +91,7 @@ Anthropic documents the model in the
 [Fable 5.2 overview](https://platform.claude.com/docs/en/models/fable-5-2/overview),
 its behavior in
 [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2),
-and the pairing and switching rules in the
+and the switching rules in the
 [migration guide](https://platform.claude.com/docs/en/models/fable-5-2/migration-guide).
 These are vendor statements; calibrate a route change with the
 [calibration record](https://github.com/JordyDutch/multi-provider-orchestration/blob/main/docs/model-calibration.md)

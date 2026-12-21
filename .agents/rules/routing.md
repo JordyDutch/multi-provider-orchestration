@@ -35,7 +35,7 @@ to save Claude tokens; Codex models review Claude work.
 
 | Role | Model | Starting effort | Use |
 | --- | --- | --- | --- |
-| Claude owner | Opus 5.6 (`claude-opus-5-6`) | `high` | Default Claude-led owner: planning, implementation, frontend/UX, integration; Fable advisor on |
+| Claude owner | Opus 5.6 (`claude-opus-5-6`) | `high` | Default Claude-led owner: planning, implementation, frontend/UX, integration; hard decisions to `fable-specialist` |
 | Claude hard-problem specialist | Fable 5.2 (`claude-fable-5-2`) | `high` | On request, hard diagnosis, architecture, complex scopes, cross-cutting reviews of Codex work; [fable.md](fable.md) |
 | Claude efficient | Sonnet 5.6 (`claude-sonnet-5-6`) | `low` | Mechanical edits via `sonnet-task` or the medium-pinned `sonnet-worker`; medium for batches |
 | Claude fast | Haiku 5.5 (`claude-haiku-5-5`) | `low` | Read-only search and extraction via `haiku-scout` or `haiku-task`; no tallies |
@@ -45,7 +45,7 @@ to save Claude tokens; Codex models review Claude work.
 | Codex writing/visual/app specialist | GPT-6.1 Terra (`gpt-6.1-terra`) | `low` | Writing, visual QA, bounded app work; [terra.md](terra.md) |
 
 Use the lowest sufficient effort and never bare or `latest` Claude aliases.
-Pin workers and the advisor with [claude-native.md](claude-native.md).
+Pin workers with [claude-native.md](claude-native.md).
 
 ## Choose by consequence
 

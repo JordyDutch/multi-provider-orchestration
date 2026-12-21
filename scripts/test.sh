@@ -143,28 +143,19 @@ grep -qF '| Claude fast | Haiku 5.5 (`claude-haiku-5-5`) | `low` |' \
   "$repo_dir/.agents/rules/routing.md"
 grep -qF '[claude-native.md](claude-native.md)' \
   "$repo_dir/.agents/rules/routing.md"
-grep -qF '{ "advisorModel": "claude-fable-5-2" }' \
-  "$repo_dir/.agents/rules/claude-native.md"
 grep -qF 'omit the Agent tool'"'"'s `model`' \
   "$repo_dir/.agents/rules/claude-native.md"
-grep -qF 'There is no per-agent switch' \
+grep -qF 'The task helpers reject `--advisor`.' \
   "$repo_dir/.agents/rules/claude-native.md"
 grep -qF 'When `CLAUDE_CONFIG_DIR` is set, the Claude files go under that absolute path' \
   "$repo_dir/.agents/rules/setup.md"
-grep -qF 'The installer sets `advisorModel` to `claude-fable-5-2` in' \
-  "$repo_dir/.agents/rules/setup.md"
-grep -qF 'The installer pins it in' "$repo_dir/.agents/rules/claude-native.md"
-grep -qF 'pins `"advisorModel": "claude-fable-5-2"` in `~/.claude/settings.json`' \
-  "$repo_dir/README.md"
-if grep -qF 'never edits `~/.claude/settings.json`' "$repo_dir/.agents/rules/setup.md" || \
-  grep -qF 'the installer does not edit that file' "$repo_dir/README.md"; then
-  printf '%s\n' "Docs must describe the installer's settings pin." >&2
+grep -qF 'installer replaces a bare' "$repo_dir/.agents/rules/setup.md"
+grep -qF 'The installer no longer' "$repo_dir/.agents/rules/claude-native.md"
+if grep -rnE -- '(-task|\[)--advisor|-task --advisor|"advisorModel": "claude-' \
+  "$repo_dir/README.md" "$repo_dir/.agents"; then
+  printf '%s\n' "Docs must not offer the retired advisor route." >&2
   exit 1
 fi
-grep -qF 'then runs a local `/advisor` check under the same restricted' \
-  "$repo_dir/.agents/rules/claude-native.md"
-grep -qF '`--advisor` attaches the pinned Fable 5.2 advisor' \
-  "$repo_dir/.agents/rules/delegation.md"
 
 # Each Claude agent type pins one exact model and effort; aliases such as
 # `haiku` or `inherit` would silently follow the session or a newer release.
@@ -359,7 +350,7 @@ test "$#" -eq 1
 jq -e '.advisorModel == "fable" and .model == "opus"' "$1" >/dev/null
 jq -e '. == {
   model: "claude-opus-5-6",
-  advisorModel: "claude-fable-5-2",
+  advisorModel: "fable",
   permissions: {allow: ["Bash(ls)"]}
 }' "$test_home/.claude/settings.json" >/dev/null
 test "$(find "$test_home/.claude/settings.json" -perm 600 -print)" = \
@@ -395,13 +386,12 @@ for source_agent in "$repo_dir"/.claude/agents/*.md; do
   cmp -s "$source_agent" "$fresh_home/.claude/agents/$agent_file"
 done
 test ! -e "$fresh_home/.codex/playbooks"
-jq -e '. == {advisorModel: "claude-fable-5-2"}' \
-  "$fresh_home/.claude/settings.json" >/dev/null
+test ! -e "$fresh_home/.claude/settings.json"
 
 # Pinned settings stay byte-identical; other model values are the user's choice.
 pinned_home="$test_home/pinned-home"
 mkdir -p "$pinned_home/.claude"
-printf '%s\n' '{"advisorModel":"claude-fable-5-2","model":"opusplan"}' \
+printf '%s\n' '{"advisorModel":"opus","model":"opusplan"}' \
   >"$pinned_home/.claude/settings.json"
 cp "$pinned_home/.claude/settings.json" "$test_home/pinned-settings.json"
 HOME="$pinned_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
@@ -417,7 +407,7 @@ ln -s ../dotfiles/settings.json "$linked_home/.claude/settings.json"
 HOME="$linked_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
 test -L "$linked_home/.claude/settings.json"
 test "$(readlink "$linked_home/.claude/settings.json")" = ../dotfiles/settings.json
-jq -e '. == {theme: "dark", model: "claude-sonnet-5-6", advisorModel: "claude-fable-5-2"}' \
+jq -e '. == {theme: "dark", model: "claude-sonnet-5-6"}' \
   "$linked_home/dotfiles/settings.json" >/dev/null
 set -- "$linked_home/dotfiles/.settings.json."*
 test ! -e "$1"
@@ -428,26 +418,29 @@ for model_pin in opus:claude-opus-5-6 haiku:claude-haiku-5-5 \
   claude-sonnet-5-5:claude-sonnet-5-6 claude-fable-5-1:claude-fable-5-2; do
   alias_home="$test_home/alias-home-${model_pin%%:*}"
   mkdir -p "$alias_home/.claude"
-  # A current advisor pin leaves the model as the only reason to rewrite.
-  printf '{"model":"%s","advisorModel":"claude-fable-5-2"}\n' "${model_pin%%:*}" \
+  printf '{"model":"%s"}\n' "${model_pin%%:*}" \
     >"$alias_home/.claude/settings.json"
   HOME="$alias_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
   jq -e --arg model "${model_pin#*:}" \
-    '. == {model: $model, advisorModel: "claude-fable-5-2"}' \
+    '. == {model: $model}' \
     "$alias_home/.claude/settings.json" >/dev/null
 done
 
-# A superseded advisor pin is replaced and the previous file is backed up.
-stale_home="$test_home/stale-advisor-home"
-mkdir -p "$stale_home/.claude"
-printf '%s\n' '{"advisorModel":"claude-fable-5-1","model":"opusplan"}' \
-  >"$stale_home/.claude/settings.json"
-HOME="$stale_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
-jq -e '. == {advisorModel: "claude-fable-5-2", model: "opusplan"}' \
-  "$stale_home/.claude/settings.json" >/dev/null
-set -- "$stale_home/.claude/settings.json.backup."*
-test "$#" -eq 1
-jq -e '.advisorModel == "claude-fable-5-1"' "$1" >/dev/null
+# An advisor pin written by an earlier install is removed after a backup.
+for stale_advisor in claude-fable-5-1 claude-fable-5-2; do
+  stale_home="$test_home/stale-$stale_advisor-home"
+  mkdir -p "$stale_home/.claude"
+  printf '{"advisorModel":"%s","model":"opusplan"}\n' "$stale_advisor" \
+    >"$stale_home/.claude/settings.json"
+  HOME="$stale_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" \
+    >"$test_home/stale-advisor.stdout"
+  grep -qF "Removed the retired advisorModel pin from $stale_home/.claude/settings.json" \
+    "$test_home/stale-advisor.stdout"
+  jq -e '. == {model: "opusplan"}' "$stale_home/.claude/settings.json" >/dev/null
+  set -- "$stale_home/.claude/settings.json.backup."*
+  test "$#" -eq 1
+  jq -e --arg advisor "$stale_advisor" '.advisorModel == $advisor' "$1" >/dev/null
+done
 
 # A failed settings transformation keeps the original file and removes the
 # temporary copy.
@@ -455,21 +448,36 @@ failing_jq_bin="$test_home/failing-jq-bin"
 mkdir -p "$failing_jq_bin"
 real_jq="$(command -v jq)"
 {
-  printf '%s\n' '#!/bin/sh' 'if [ "$1" = --arg ]; then' \
+  printf '%s\n' '#!/bin/sh' 'if [ "$1" = --argjson ]; then' \
     "  printf '{\"partial\":'" '  exit 5' 'fi'
   printf 'exec %s "$@"\n' "$real_jq"
 } >"$failing_jq_bin/jq"
 chmod +x "$failing_jq_bin/jq"
 failing_home="$test_home/failing-settings-home"
 mkdir -p "$failing_home/.claude"
-printf '%s\n' '{"advisorModel":"fable"}' >"$failing_home/.claude/settings.json"
+printf '%s\n' '{"model":"opus"}' >"$failing_home/.claude/settings.json"
 failing_status=0
 PATH="$failing_jq_bin:$PATH" HOME="$failing_home" SHELL="$test_shell" \
   "$repo_dir/scripts/install-global.sh" >/dev/null 2>&1 || failing_status=$?
 test "$failing_status" -eq 5
-test "$(cat "$failing_home/.claude/settings.json")" = '{"advisorModel":"fable"}'
+test "$(cat "$failing_home/.claude/settings.json")" = '{"model":"opus"}'
 set -- "$failing_home/.claude/.settings.json."*
 test ! -e "$1"
+
+# Settings that vanish during the install fail the final verification.
+vanishing_bin="$test_home/vanishing-bin"
+vanishing_home="$test_home/vanishing-home"
+mkdir -p "$vanishing_bin" "$vanishing_home/.claude"
+printf '%s\n' '{"model":"claude-opus-5-6"}' >"$vanishing_home/.claude/settings.json"
+printf '#!/bin/sh\nrm -f "$HOME/.claude/settings.json"\nexec %s "$@"\n' \
+  "$(command -v install)" >"$vanishing_bin/install"
+chmod +x "$vanishing_bin/install"
+vanishing_status=0
+PATH="$vanishing_bin:$PATH" HOME="$vanishing_home" SHELL="$test_shell" \
+  "$repo_dir/scripts/install-global.sh" >/dev/null 2>"$test_home/vanishing.stderr" ||
+  vanishing_status=$?
+test "$vanishing_status" -eq 4
+grep -qF 'is missing or still has a superseded pin' "$test_home/vanishing.stderr"
 
 # Without jq the installer stops before any write.
 no_jq_bin="$test_home/no-jq-bin"
@@ -491,22 +499,22 @@ test ! -e "$no_jq_home"
 if [ "$(id -u)" -ne 0 ]; then
   readonly_home="$test_home/readonly-home"
   mkdir -p "$readonly_home/.claude"
-  printf '%s\n' '{"advisorModel":"fable"}' >"$readonly_home/.claude/settings.json"
+  printf '%s\n' '{"model":"opus"}' >"$readonly_home/.claude/settings.json"
   chmod 400 "$readonly_home/.claude/settings.json"
   readonly_status=0
   HOME="$readonly_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" \
     >/dev/null 2>"$test_home/readonly.stderr" || readonly_status=$?
   test "$readonly_status" -eq 73
-  grep -qF 'or its directory is read-only; make it writable or set "advisorModel": "claude-fable-5-2" there. No files were changed.' \
+  grep -qF 'or its directory is read-only; make it writable or set "model": "claude-opus-5-6" there. No files were changed.' \
     "$test_home/readonly.stderr"
-  test "$(cat "$readonly_home/.claude/settings.json")" = '{"advisorModel":"fable"}'
+  test "$(cat "$readonly_home/.claude/settings.json")" = '{"model":"opus"}'
   test ! -e "$readonly_home/.codex"
   chmod 600 "$readonly_home/.claude/settings.json"
-  printf '%s\n' '{"advisorModel":"claude-fable-5-2"}' >"$readonly_home/.claude/settings.json"
+  printf '%s\n' '{"model":"claude-opus-5-6"}' >"$readonly_home/.claude/settings.json"
   chmod 400 "$readonly_home/.claude/settings.json"
   HOME="$readonly_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" >/dev/null
   chmod 600 "$readonly_home/.claude/settings.json"
-  # A stale model pin alone is also unpinned; the message names both keys.
+  # The message names each key that needs a change.
   printf '%s\n' '{"advisorModel":"claude-fable-5-2","model":"claude-fable-5-1"}' \
     >"$readonly_home/.claude/settings.json"
   chmod 400 "$readonly_home/.claude/settings.json"
@@ -514,7 +522,7 @@ if [ "$(id -u)" -ne 0 ]; then
   HOME="$readonly_home" SHELL="$test_shell" "$repo_dir/scripts/install-global.sh" \
     >/dev/null 2>"$test_home/readonly-model.stderr" || readonly_status=$?
   test "$readonly_status" -eq 73
-  grep -qF 'set "advisorModel": "claude-fable-5-2" and "model": "claude-fable-5-2" there. No files were changed.' \
+  grep -qF 'set "model": "claude-fable-5-2" and remove "advisorModel" there. No files were changed.' \
     "$test_home/readonly-model.stderr"
   chmod 600 "$readonly_home/.claude/settings.json"
 
@@ -565,6 +573,8 @@ done
 # CLAUDE_CONFIG_DIR relocates every Claude file the installer writes.
 config_home="$test_home/config-home"
 config_dir="$config_home/claude-work"
+mkdir -p "$config_dir"
+printf '%s\n' '{"model":"opus"}' >"$config_dir/settings.json"
 HOME="$config_home" CLAUDE_CONFIG_DIR="$config_dir" SHELL="$test_shell" \
   "$repo_dir/scripts/install-global.sh" >/dev/null
 for source_agent in "$repo_dir"/.claude/agents/*.md; do
@@ -572,7 +582,7 @@ for source_agent in "$repo_dir"/.claude/agents/*.md; do
   cmp -s "$source_agent" "$config_dir/agents/$agent_file"
 done
 test "$(grep -c -xF '@~/.codex/AGENTS.md' "$config_dir/CLAUDE.md")" -eq 1
-jq -e '.advisorModel == "claude-fable-5-2"' "$config_dir/settings.json" >/dev/null
+jq -e '. == {model: "claude-opus-5-6"}' "$config_dir/settings.json" >/dev/null
 test ! -e "$config_home/.claude"
 cmp -s "$repo_dir/.agents/AGENTS.md" "$config_home/.codex/AGENTS.md"
 

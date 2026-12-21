@@ -13,14 +13,15 @@ From the cloned checkout, run:
 
 The installer copies the canonical baseline and router from `.agents/` into
 `~/.codex`, copies `.agents/rules/` into `~/.codex/rules/`, copies the pinned
-Claude agent types from `.claude/agents/` into `~/.claude/agents/`, installs the
-review, task, and refresh helpers under `~/.local/bin`, adds exactly one
-`@~/.codex/AGENTS.md` import to `~/.claude/CLAUDE.md`, and pins the advisor in
-`~/.claude/settings.json`. It preserves existing Claude-only instructions,
-unrelated agents, and other settings, backs up differing installed files (helper
-backups go off `PATH` to `~/.local/share/multi-provider-orchestration/`), and
-verifies all copies byte-for-byte. It requires `jq`. Claude Code reloads changed
-agent types; restart a session that started before `~/.claude/agents/` existed.
+Claude agent types from `.claude/agents/` into `~/.claude/agents/`, installs
+the review, task, and refresh helpers under `~/.local/bin`, adds exactly one
+`@~/.codex/AGENTS.md` import to `~/.claude/CLAUDE.md`, and updates model pins
+in an existing `~/.claude/settings.json`. It preserves existing Claude-only
+instructions, unrelated agents, and other settings, backs up differing
+installed files (helper backups go off `PATH` to
+`~/.local/share/multi-provider-orchestration/`), and verifies all copies
+byte-for-byte. It requires `jq`. Claude Code reloads changed agent types;
+restart a session that started before `~/.claude/agents/` existed.
 When `CLAUDE_CONFIG_DIR` is set, the Claude files go under that absolute path
 instead of `~/.claude`; a relative path stops the installer before any write.
 
@@ -85,8 +86,8 @@ Add repository-specific rules under `## This repo` in the destination root
 ## Defaults
 
 Claude-led work is the default: start Claude Code 2.1.354 or newer on
-Opus 5.6 at high effort with the installed Fable advisor, and use `sol-review`
-or `astra-review` for reviews:
+Opus 5.6 at high effort, hand hard decisions to `fable-specialist`, and use
+`sol-review` or `astra-review` for reviews:
 
 ```sh
 claude --model claude-opus-5-6 --effort high
@@ -117,11 +118,11 @@ required capability is missing. Their default is read-only; `--edit` enables
 file edits in the assigned working directory, with tests and Git left to the
 entry owner.
 
-The installer sets `advisorModel` to `claude-fable-5-2` in
-`~/.claude/settings.json` and replaces a bare `model` alias (`opus`, `sonnet`,
-`haiku`, or `fable`) or a superseded `claude-opus-5-5`, `claude-sonnet-5-5`, or
-`claude-fable-5-1` with its exact current ID; see
+In an existing `~/.claude/settings.json` the installer replaces a bare `model`
+alias (`opus`, `sonnet`, `haiku`, or `fable`) or a superseded
+`claude-opus-5-5`, `claude-sonnet-5-5`, or `claude-fable-5-1` with its exact
+current ID. It removes the `advisorModel` earlier installs pinned; see
 [claude-native.md](claude-native.md). It keeps other keys, the file mode, and a
-symlinked file, and backs up a file it changes. Before any write, settings
-that are not one JSON object return 65, missing `jq` returns 69, and an
-unpinned read-only file or directory returns 73.
+symlinked file, and backs up a file it changes. Before any write, settings that
+are not one JSON object return 65, missing `jq` returns 69, and an unpinned
+read-only file or directory returns 73.
