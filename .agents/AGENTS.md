@@ -46,9 +46,9 @@ Mandatory reviews apply regardless of savings.
 - For a substantial, risky, multi-provider, or multi-agent task, open the
   `ORCHESTRATION.md` beside this file and read only the relevant linked
   playbooks.
-- Claude first: Opus 5.6 (`claude-opus-5-6`, high) owns Claude-led sessions
-  with the Fable advisor; Fable 5.2 (`claude-fable-5-2`, high) takes requested,
-  hard, or architectural scopes. To save Claude tokens, delegate by strength
+- Claude first: Opus 5.6 (`claude-opus-5-6`, high) owns Claude-led sessions;
+  Fable 5.2 (`claude-fable-5-2`, high) takes requested, hard, or architectural
+  scopes and decisions. To save Claude tokens, delegate by strength
   when it pays off: Haiku search, Sonnet or Luna mechanical work, Sol bounded
   code, Terra writing/visuals. Codex models review Claude work.
 - Codex-led sessions: Astra owns; Luna (`gpt-6-luna`) at `low` for mechanical
