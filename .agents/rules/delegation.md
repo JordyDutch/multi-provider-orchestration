@@ -1,6 +1,6 @@
 # Assigning specialists
 
-Opus 5.5 owns Claude-led sessions; Astra owns Codex-led sessions. The entry
+Opus 5.6 owns Claude-led sessions; Astra owns Codex-led sessions. The entry
 owner scopes tasks, selects workers, resolves decisions, integrates results, and
 verifies completion. Delegation never transfers ownership.
 
@@ -17,7 +17,7 @@ Either entry owner may assign any route below by strength:
 | Assigned work | Worker | Execution route |
 | --- | --- | --- |
 | Read-only search, inventory, extraction | Haiku 5.5 low | `haiku-scout` or `haiku-task` |
-| Mechanical edits and batches | Sonnet 5.5 low/medium | `sonnet-worker` or `sonnet-task` |
+| Mechanical edits and batches | Sonnet 5.6 low/medium | `sonnet-worker` or `sonnet-task` |
 | Implementation or frontend/UX needing fresh context | Opus high | `opus-worker` or `opus-task` |
 | Architecture input, difficult diagnosis, complex analysis or implementation | Fable high | `fable-specialist` or `fable-task` |
 
@@ -94,8 +94,8 @@ by the task. Give parallel writers isolated worktrees or non-overlapping paths.
 Use a narrow working directory containing only the relevant repository context;
 named paths in the brief are instructions, not a file-level sandbox.
 
-The helpers pin `claude-opus-5-5`/high, `claude-fable-5-2`/high,
-`claude-sonnet-5-5`/low (medium for batches), or `claude-haiku-5-5`/low.
+The helpers pin `claude-opus-5-6`/high, `claude-fable-5-2`/high,
+`claude-sonnet-5-6`/low (medium for batches), or `claude-haiku-5-5`/low.
 `--advisor` attaches the pinned Fable 5.2 advisor; see
 [claude-native.md](claude-native.md). They expose file reading/searching, plus
 Edit/Write only in edit mode. Restricted mode confines file tools to the

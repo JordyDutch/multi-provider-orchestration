@@ -129,6 +129,31 @@ The [models overview](https://platform.claude.com/docs/en/models/overview)
 listed `claude-fable-5-2` as current and Fable 5.1 as legacy on that date. This
 is a capability check; no inference ran and it ranks nothing.
 
+## Opus 5.6 and Sonnet 5.6 route check: 2026-12-21
+
+Claude Code 2.1.354, the documented minimum for both models. The task helpers,
+with only their model pins changed to 5.6, ran `--edit` on fresh copies of the
+2026-09-30 `lineTotal` fixture. Each acceptance test failed before the run.
+
+| Helper and effort | Runtime model | Acceptance | Wall-clock |
+| --- | --- | --- | --- |
+| `sonnet-task` low | `claude-sonnet-5-6` | passed | 5 s |
+| `sonnet-task` medium | `claude-sonnet-5-6` | passed | 5 s |
+| `opus-task` medium | `claude-opus-5-6` | passed | 7 s |
+| `opus-task` high | `claude-opus-5-6` | passed | 7 s |
+
+Every run changed only the intended expression, left the test and sentinel
+byte-identical, and added no files. No rework was needed. The four runs were
+concurrent, so the times are not a speed comparison.
+
+Workflow `agent()` calls requesting `claude-opus-5-6` and `claude-sonnet-5-6`
+reported the matching ID from the worker's own system prompt.
+
+This confirms the routes, not their relative quality. Anthropic recalibrated the
+effort levels on both models and
+[suggests starting at medium](https://platform.claude.com/docs/en/build-with-claude/effort#recommended-effort-levels).
+The Opus route keeps `high` until comparable real tasks support a change.
+
 ## Terra visual route check: 2026-10-27
 
 The owner rendered an isolated synthetic PNG with two product cards. Panel A's

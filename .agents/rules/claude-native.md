@@ -29,8 +29,8 @@ restart a session that started before that directory existed.
 | Agent type | Model and effort | Use |
 | --- | --- | --- |
 | `haiku-scout` | `claude-haiku-5-5`, low | Read-only search, inventory, extraction, classification |
-| `sonnet-worker` | `claude-sonnet-5-5`, medium | Mechanical edits and batches with a decisive check |
-| `opus-worker` | `claude-opus-5-5`, high | Scoped behavioral code, tests, frontend/UX |
+| `sonnet-worker` | `claude-sonnet-5-6`, medium | Mechanical edits and batches with a decisive check |
+| `opus-worker` | `claude-opus-5-6`, high | Scoped behavioral code, tests, frontend/UX |
 | `fable-specialist` | `claude-fable-5-2`, high | Architecture input, hard diagnosis, complex work |
 
 Spawn them by `subagent_type` and omit the Agent tool's `model`; a passed model
@@ -60,7 +60,7 @@ advisor pin, and every helper pin together. See
 [advisor pairings](https://code.claude.com/docs/en/advisor#choose-an-advisor-model)
 and the [Fable 5.2 pairing rule](https://platform.claude.com/docs/en/models/fable-5-2/migration-guide#fable-5-2-advisor-pairs).
 
-- Opus 5.5 owns Claude-led sessions under [routing.md](routing.md) and keeps
+- Opus 5.6 owns Claude-led sessions under [routing.md](routing.md) and keeps
   the Fable advisor on for routine decisions. For work routing or the user
   assigns to Fable, hand off to `fable-specialist` or `fable-task`, or start a
   fresh `/model claude-fable-5-2` session; see [fable.md](fable.md). Advice

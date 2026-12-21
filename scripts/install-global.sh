@@ -20,8 +20,8 @@ claude_agents_dir="$claude_dir/agents"
 claude_settings="$claude_dir/settings.json"
 fable_model='claude-fable-5-2'
 # Bare aliases follow future releases; settings keep the exact IDs instead.
-# Earlier installs pinned `fable` to claude-fable-5-1; move that pin forward.
-model_aliases='{"opus":"claude-opus-5-5","sonnet":"claude-sonnet-5-5","haiku":"claude-haiku-5-5","fable":"claude-fable-5-2","claude-fable-5-1":"claude-fable-5-2"}'
+# Earlier installs wrote exact IDs that are now superseded; move them forward.
+model_aliases='{"opus":"claude-opus-5-6","sonnet":"claude-sonnet-5-6","haiku":"claude-haiku-5-5","fable":"claude-fable-5-2","claude-opus-5-5":"claude-opus-5-6","claude-sonnet-5-5":"claude-sonnet-5-6","claude-fable-5-1":"claude-fable-5-2"}'
 pinned_settings='.advisorModel = $advisor
   | if (.model | type) == "string" and $aliases[.model] != null
     then .model = $aliases[.model] else . end'
