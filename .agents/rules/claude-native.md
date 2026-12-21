@@ -1,7 +1,7 @@
-# Claude-native routing and advisor
+# Claude-native routing
 
 Read this guide in Claude-led sessions before spawning native subagents or
-workflow agents, and when configuring the advisor.
+workflow agents.
 
 ## Why workers stay on the main model
 
@@ -42,51 +42,30 @@ workflow scripts, give every `agent()` call an exact model ID such as
 [routing.md](routing.md) and brief it with [delegation.md](delegation.md).
 Haiku miscounted lines in a probe; route counts and totals to a command.
 
-## Advisor
+## Decision points
 
-The advisor lets the calling model consult a stronger model at decision points,
-with the full conversation. The installer pins it in
-`~/.claude/settings.json`:
+Opus 5.6 owns Claude-led sessions under [routing.md](routing.md). Consult
+`fable-specialist`, or `fable-task` from a shell, when a decision needs a
+stronger model:
 
-```json
-{ "advisorModel": "claude-fable-5-2" }
-```
+- before fixing an approach that is costly to reverse;
+- when an error recurs or evidence conflicts;
+- before reporting a long or high-risk task complete.
 
-`/advisor fable` saves the alias instead; the next installer run, such as the
-next day's refresh, restores the pin, as does `/advisor claude-fable-5-2`. An
-advisor must rank at or above the model calling it. Fable 5.2 qualifies for
-every Claude main model; a Fable 5.2 session accepts only Fable 5.2 as its advisor, so move the main model, the
-advisor pin, and every helper pin together. See
-[advisor pairings](https://code.claude.com/docs/en/advisor#choose-an-advisor-model)
-and the [Fable 5.2 pairing rule](https://platform.claude.com/docs/en/models/fable-5-2/migration-guide#fable-5-2-advisor-pairs).
+A specialist sees only its brief, not the conversation. Give it the question,
+the options already ruled out, the evidence, and the paths to read; ask for a
+recommendation and what would change it. Skip it on short or routine tasks. The
+owner decides, and advice never replaces a review required by
+[reviews.md](reviews.md). For work the user assigns to Fable as owner, start a
+fresh `/model claude-fable-5-2` session; see [fable.md](fable.md).
 
-- Opus 5.6 owns Claude-led sessions under [routing.md](routing.md) and keeps
-  the Fable advisor on for routine decisions. For work routing or the user
-  assigns to Fable, hand off to `fable-specialist` or `fable-task`, or start a
-  fresh `/model claude-fable-5-2` session; see [fable.md](fable.md). Advice
-  neither owns the work nor replaces a review required by [reviews.md](reviews.md).
-- Subagents inherit the advisor when their own model passes the pairing check.
-  There is no per-agent switch; each call reads that worker's whole context at
-  Fable rates, billed to usage credits on some plans.
-- Claude decides when to call it. For long tasks, ask in the brief for a
-  consultation before fixing an approach and before reporting completion. It
-  adds little to short tasks.
-- It requires the Anthropic API and feature-flag fetching. `DISABLE_TELEMETRY`,
-  `DO_NOT_TRACK`, `DISABLE_GROWTHBOOK`, and
-  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` turn it off, as does
-  `CLAUDE_CODE_DISABLE_ADVISOR_TOOL`. Fable may need one-time usage-credit
-  consent through `/model fable`.
-
-The task helpers use restricted mode, which loads only managed settings and
-`--settings`. Pass `--advisor` to attach the pinned Fable 5.2 advisor through
-`--settings`. Before inference, the helper rejects a disabling variable in its
-environment, then runs a local `/advisor` check under the same restricted
-settings. It stops unless that check reports Fable 5.2 as an allowed advisor,
-which also covers managed `env`, `advisorModel`, and `availableModels`
-settings. It accepts usage from the executor plus optionally
-`claude-fable-5-2` and reports whether the advisor was called; missing Fable
-consent may still show only as `(not called)`. The helper never enables a
-fallback model; a managed fallback to Fable 5.2 would look like advisor use.
+This replaces the Claude Code advisor, which Anthropic
+[deprecated](https://code.claude.com/docs/en/advisor): it turns off on
+January 5, 2027 for subscriptions and Console accounts. The installer no longer
+sets `advisorModel` and removes the exact Fable pin that earlier installs wrote.
+Another value, such as the alias `fable`, stays the user's choice; keeping the
+advisor after that date also needs `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1`.
+The task helpers reject `--advisor`.
 
 ## Verify
 
